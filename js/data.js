@@ -14,7 +14,7 @@ export const BIOMES=[
 ];
 export const TAGS={claw:{n:'爪',c:'#e8774f'},star:{n:'星',c:'#e9b52a'},magic:{n:'魔',c:'#8f6be0'},guard:{n:'护',c:'#5fae5a'},luck:{n:'运',c:'#e86fa8'}};
 export const SETS={
- claw:['攻速 +25%','攻击 +50%'],star:['子弹 +1','环绕星 +2'],magic:['异常伤害 x2','闪电必定弹射'],guard:['每进一个房间回复 20%','受伤再 -25%'],luck:['暴击伤害 x3','掉落 +50%'],
+ claw:['攻速 +25%','攻击 +50%'],star:['子弹 +1','环绕星 +2'],magic:['异常伤害 x2','闪电必定弹射'],guard:['每次升级回复 10% 生命','受伤再 -25%'],luck:['暴击伤害 x3','掉落 +50%'],
 };
 export const CARDS={
  atk:{n:'锋利猫爪',d:'攻击 +25%',ic:'up_attack',tag:'claw',r:0,max:8},
@@ -28,6 +28,7 @@ export const CARDS={
  poison:{n:'毒果冻',d:'命中后中毒，3 秒持续伤害',ic:'c_poison',tag:'magic',r:1,max:6},
  frost:{n:'冰晶',d:'命中后减速 40%，叠加更久',ic:'c_frost',tag:'magic',r:1,max:5},
  leech:{n:'吸血爱心',d:'每击杀回复 2 生命',ic:'c_leech',tag:'guard',r:1,max:5},
+ pulse:{n:'震荡波',d:'每 3 秒向四周释放冲击波',ic:'c_pulse',tag:'magic',r:1,max:5},
  chain:{n:'连锁闪电',d:'25% 几率弹射闪电',ic:'c_chain',tag:'magic',r:2,max:4},
  orbit:{n:'环绕星',d:'身边多 1 颗旋转护身星',ic:'c_orbit',tag:'star',r:2,max:5},
  bomb:{n:'爆爆果实',d:'击杀 30% 几率爆炸',ic:'c_bomb',tag:'luck',r:2,max:3},

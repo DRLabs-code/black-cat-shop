@@ -134,3 +134,5 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .lbar{width:360px;height:24px;border-radius:14px;background:#fff;border:4px solid #d1905d;overflow:hidden}
 .lbar b{display:block;height:100%;width:0;background:#8cc665;transition:width .2s}
 .ltip{font-size:26px;color:#7a5a32}
+.xpb{height:26px;border-radius:14px;background:#3d5a78;border:3px solid #fffaf0;position:relative;overflow:hidden}.xpb b{display:block;height:100%;width:0;background:linear-gradient(#9fe6ff,#4fb6ef)}.xpb span{position:absolute;left:12px;top:0;font-size:18px;font-weight:900;color:#fff;line-height:20px;text-shadow:0 1px 0 #24425e}
+.timer{font-size:46px;font-weight:900;color:#fff;text-shadow:0 3px 0 #4f4022,0 0 8px rgba(79,64,34,.5);font-variant-numeric:tabular-nums}
