@@ -21,7 +21,7 @@ const sa=el('<div style="position:fixed;top:env(safe-area-inset-top);bottom:env(
 const safeT=()=>Math.max(0,sa.getBoundingClientRect().top/SC), safeB=()=>Math.max(0,(innerHeight-sa.getBoundingClientRect().bottom)/SC);
 
 // ===== 资源 =====
-const IMGS='bg_home bg_sunset bg_night bg_mushroom bg_ruins bg_crystal'.split(' ').map(n=>[n,'jpg']).concat(('cat_idle cat_walk cat_attack cat_happy cat_think cat_greet boss slime_green slime_pink slime_blue boat_small boat_medium boat_luxury npc_rabbit npc_fox npc_bear npc_rich_pig npc_haggler_raccoon npc_collector_owl').split(' ').map(n=>[n,'png']));
+const IMGS='bg_home bg_sunset bg_night bg_mushroom bg_ruins bg_crystal'.split(' ').map(n=>[n,'jpg']).concat(('cat_idle cat_walk cat_attack cat_happy cat_think cat_greet boss slime_green slime_pink slime_blue boat_small boat_medium boat_luxury npc_rabbit npc_fox npc_bear npc_rich_pig npc_haggler_raccoon npc_collector_owl ui_14 n_fight n_elite n_event n_shop n_rest n_boss s_nova s_shield c_poison c_frost c_chain c_pierce c_crit c_leech c_orbit c_bomb up_attack up_speed up_health up_defense up_magnet up_multi').split(' ').concat(GOODS.map(g=>'g_'+g.id)).map(n=>[n,'png']));
 const IMG={};
 function loadAll(){let done=0;const tot=IMGS.length;return Promise.all(IMGS.map(([n,e])=>new Promise(res=>{const i=new Image();i.onload=i.onerror=()=>{done++;document.getElementById('lprog').style.width=(done/tot*100)+'%';res()};i.src=A+n+'.'+e;IMG[n]=i})))}
 const ic=n=>A+n+'.png';
@@ -220,7 +220,7 @@ function openSeed(){const can=S.seedDay!==today();const box=el('<div class="cent
  if(can)box.lastChild.appendChild(adBtn('看广告开种子','mystery_seed',()=>{S.seedDay=today();const n=RI(1,3);const got=[];for(let i=0;i<n;i++){const g=wpick(GOODS.filter(g=>S.lvl>=BIOMES[g.b].lv),g=>[60,30,9,2][g.r]);addGood(g.id,1);got.push(g)}save();m.remove();modal('种子开花啦',' <div class="loot">'+got.map(g=>'<div><img src="'+ic('g_'+g.id)+'"></div>').join('')+'</div><p class="center">已放入仓库</p>');refreshHome()}));else box.lastChild.appendChild(el('<p class="note">今天已经开过啦，明天再来</p>'));
  const m=modal('神秘种子',box)}
 function openRush(){const box=el('<div class="center"><p style="font-size:26px">看广告召来一波顾客高峰：<br>接下来 60 秒，顾客 3~4 秒就来一位！</p><p class="note">记得先把货架摆满哦（仓库 '+invCount()+' 件）</p><div class="row"></div></div>');
- box.lastChild.appendChild(adBtn('看广告 召唤高峰','customer_rush',()=>{rushT=60;spawnT=0.5;m.remove();banner('顾客高峰!','60 秒')}));const m=modal('顾客高峰',box)}
+ if(!stocked().length)box.lastChild.appendChild(el('<p style="color:#ef5b6c;font-weight:900">货架是空的，先上架商品再召唤顾客</p>'));else box.lastChild.appendChild(adBtn('看广告 召唤高峰','customer_rush',()=>{rushT=60;spawnT=0.5;m.remove();banner('顾客高峰!','60 秒')}));const m=modal('顾客高峰',box)}
 function openSettings(){const box=el('<div class="list"></div>');const m=modal('设置',box);const tg=(k,n)=>{const li=el('<div class="li"><div class="t"><b>'+n+'</b></div><button class="tog '+(S.set[k]?'on':'')+'"></button></div>');li.lastChild.onclick=e=>{S.set[k]=S.set[k]?0:1;e.currentTarget.classList.toggle('on');sfx('click');save()};return li};
  box.append(tg('snd','音效'),tg('mus','音乐'),tg('vib','震动（苹果手机浏览器不支持震动）'));const r=el('<button class="btn cream sm">重置存档</button>');r.onclick=()=>{if(confirm('确定清空全部进度？')){localStorage.removeItem(KEY);location.reload()}};box.appendChild(el('<div class="row"></div>')).appendChild(r);box.appendChild(el('<p class="note center">黑猫杂货铺 · 试玩版 v0.1 · 广告为测试占位</p>'))}
 
@@ -237,8 +237,8 @@ function checkOffline(){const el2=(Date.now()-S.last)/1000;if(el2<90||mode!=='ho
 
 // ---- 新手引导 ----
 function tutStep(){ui.querySelectorAll('.tut,.hand').forEach(e=>e.remove());if(mode!=='home')return;const b=safeB();
- const say=(t,anchor,dx,dy)=>{const d=el('<div class="tut" style="bottom:'+(b+480)+'px"><img src="'+ic('cat_greet')+'"><div class="say">'+t+'</div></div>');ui.appendChild(d);if(anchor){const a=ui.querySelector(anchor);if(a){const r=a.getBoundingClientRect(),sr=stage.getBoundingClientRect();const h=el('<div class="hand">👆</div>');h.style.left=((r.left-sr.left)/SC+(dx||20))+'px';h.style.top=((r.bottom-sr.top)/SC+(dy||-10))+'px';ui.appendChild(h)}}};
- if(S.tut===0)say('喵～欢迎来到漂浮花园岛！我是店长黑猫。<br>货架还空着，先去冒险打史莱姆带回宝贝吧！','#go',60);
+ const say=(t,anchor,dx,dy,em)=>{const d=el('<div class="tut" style="bottom:'+(b+480)+'px"><img src="'+ic('cat_greet')+'"><div class="say">'+t+'</div></div>');ui.appendChild(d);if(anchor){const a=ui.querySelector(anchor);if(a){const r=a.getBoundingClientRect(),sr=stage.getBoundingClientRect();const h=el('<div class="hand">'+(em||'👆')+'</div>');h.style.left=((r.left-sr.left)/SC+(dx||20))+'px';h.style.top=((r.bottom-sr.top)/SC+(dy||-10))+'px';ui.appendChild(h)}}};
+ if(S.tut===0)say('喵～欢迎来到漂浮花园岛！我是店长黑猫。<br>货架还空着，先去冒险打史莱姆带回宝贝吧！','#go',330,-90,'👈');
  else if(S.tut===4)say('冒险回来啦！把战利品摆上货架，<br>顾客就会坐飞船来买～','#stock',40);
  else if(S.tut===5)say('看！第一位顾客坐着飞船来了～','');
  else if(S.tut===6)say('赚到金币啦！用金币升级店铺，<br>顾客更多，冒险也更强！','#bup',-80,0);
@@ -253,7 +253,7 @@ function openBiome(){const box=el('<div class="list"></div>');
  box.appendChild(el('<p class="note center">店铺带来的冒险加成：'+(perks.length?perks.join('，'):'暂无（升级店铺获得）')+'</p>'));
  const m=modal('选择冒险地点',box);if(S.tut===0){S.tut=1;save()}}
 function genMap(first){const rows=first?4:7;const M=[];for(let r=0;r<rows;r++){let n=r===rows-1?1:r===0?(first?1:3):RI(2,first?2:4);const row=[];
-  for(let i=0;i<n;i++){let t;if(r===rows-1)t='boss';else if(r===0)t='fight';else if(first)t=r===1?pick(['fight','event']):pick(['elite','rest']);else if(r===rows-2)t=Math.random()<0.55?'rest':pick(['shop','event','fight']);else t=wpick(['fight','elite','event','shop','rest'],k=>({fight:44,elite:r>=2?16:0,event:20,shop:r>=2?11:0,rest:r>=3?9:0})[k]);
+  for(let i=0;i<n;i++){let t;if(r===rows-1)t='boss';else if(r===0)t='fight';else if(first)t=r===1?pick(['fight','event']):pick(['event','rest']);else if(r===rows-2)t=Math.random()<0.55?'rest':pick(['shop','event','fight']);else t=wpick(['fight','elite','event','shop','rest'],k=>({fight:44,elite:r>=2?16:0,event:20,shop:r>=2?11:0,rest:r>=3?9:0})[k]);
    row.push({t,r,i,x:n===1?0.5:0.14+0.72*i/(n-1)+R(-0.04,0.04),to:[],done:0})}M.push(row)}
  for(let r=0;r<rows-1;r++){const a=M[r],b=M[r+1];a.forEach((n,i)=>{const j=Math.round(i*(b.length-1)/Math.max(1,a.length-1));n.to.push(j);if(b.length>1&&Math.random()<0.45){const k=clamp(j+(Math.random()<0.5?-1:1),0,b.length-1);if(!n.to.includes(k))n.to.push(k)}});b.forEach((n,j)=>{if(!a.some(x=>x.to.includes(j))){let best=0,bd=9;a.forEach((x,i)=>{const d=Math.abs(x.x-n.x);if(d<bd){bd=d;best=i}});a[best].to.push(j)}})}
  return M}
