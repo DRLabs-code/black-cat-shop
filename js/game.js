@@ -338,7 +338,7 @@ const ENEMY={slime_green:{n:'青苹果史莱姆',hp:12,spd:70,dmg:5,h:58,xp:1,co
  tank:{n:'橡果盾卫',d:'减伤 50% 且推不动，用异常伤害磨掉',hp:95,spd:36,dmg:8,h:82,xp:6,col:'#6fd6c0',img:'e_tank',armor:0.5},
  summoner:{n:'幽灵法师',d:'远处不断召唤小果冻，优先击杀',hp:36,spd:50,dmg:5,h:76,xp:5,col:'#c9a8ff',img:'e_summoner'}};
 // 新敌人登场时间（秒），按 章节+难度 0/1/2；权重
-const INTRO={charger:[90,60,40],splitter:[150,100,60],bomber:[240,160,100],shooter:[1e9,90,60],tank:[1e9,200,120],summoner:[1e9,1e9,180]};
+const INTRO={charger:[60,60,40],splitter:[100,100,60],bomber:[150,160,100],shooter:[1e9,90,60],tank:[1e9,200,120],summoner:[1e9,1e9,180]};
 const NEWW={charger:0.8,splitter:1,bomber:0.9,shooter:0.6,tank:0.6,summoner:0.35};
 const SOLID={m_bigshroom:1,m_rock:1,m_stump:1,r_block:1,r_column:1,r_pillar:1,c2_boulder:1,c2_geode:1,c2_mossrock:1};
 const WALL={mushroom:['m_rock','m_stump','m_bigshroom'],ruins:['r_block','r_column','r_pillar'],crystal:['c2_boulder','c2_rock','c2_mossrock']};
@@ -374,7 +374,7 @@ function solid(o,r,proj){for(const s2 of B.obs){if(proj&&s2.water)continue;const
 function endlessEvents(){const ev=[],cyc=['shrine','elite','swarm','elite'];for(let t=45,i=0;t<3600;t+=30,i++)ev.push([t,cyc[i%4]]);for(let t=300;t<3600;t+=300)ev.push([t,'boss2']);return ev.sort((a,b)=>a[0]-b[0])}
 function startBattle(){mode='battle';ui.innerHTML='';homeUI=null;parts.length=0;floats.length=0;
  B={cat:{x:0,y:0,vx:0,vy:0,face:1,inv:0,atk:0,shot:0,sh:0,shT:8},cam:{x:0,y:0},en:[],pr:[],pk:[],free:[],obs:[],ep:[],met:[],clock:0,shotN:0,metT:2,zaps:[],chunks:new Map(),orbA:0,st:stats(),t:0,acc:0,paused:false,nova:0,guard:0,joy:null,boss:null,bossOn:false,arena:null,endT:-1,lvQ:0,pulseT:3,
-  events:RUN.first?[[60,'shrine'],[75,'elite'],[110,'swarm']]:RUN.kind==='endless'?endlessEvents():[[60,'shrine'],[120,'elite'],[150,'swarm'],[165,'shrine'],[210,'elite'],[240,'swarm'],[270,'shrine'],[330,'elite'],[360,'swarm'],[390,'shrine'],[420,'elite'],[450,'swarm']].filter(e=>e[0]<RUN.dur),tut:RUN.first};
+  events:RUN.first?[[60,'shrine'],[75,'elite'],[110,'swarm']]:RUN.kind==='endless'?endlessEvents():[[60,'shrine'],[100,'elite'],[150,'swarm'],[165,'shrine'],[200,'elite'],[240,'swarm'],[270,'shrine'],[300,'elite'],[360,'swarm'],[390,'shrine'],[400,'elite'],[450,'swarm']].filter(e=>e[0]<RUN.dur),tut:RUN.first};
  B.need=xpNeed2(1);buildBattleUI();banner(RUN.kind==='endless'?'无尽模式':RUN.kind==='daily'?'每日挑战 · '+RUN.mod.n:'第 '+(RUN.bi+1)+' 章 · '+RUN.bm.n+(RUN.tier?' · '+TIERS[RUN.tier].n:''),RUN.kind==='endless'?'能撑多久就撑多久！':RUN.kind==='daily'?RUN.mod.d:'坚持 '+mmss(RUN.dur)+'，打败首领！')}
 const xpNeed2=l=>Math.round(5+l*3+l*l*0.3);
 let BUI={};
@@ -402,9 +402,10 @@ const endJoy=e=>{if(B&&B.joy&&e.pointerId===B.joy.id)B.joy=null};addEventListene
 function inRing(o){const a=B.arena;if(!a)return;const dx=o.x-a.x,dy=(o.y-a.y)/0.62,d=Math.hypot(dx,dy);if(d>a.r){o.x=a.x+dx/d*a.r;o.y=a.y+dy/d*a.r*0.62}}
 const minute=()=>Math.min(7,Math.floor(B.t/60*(RUN.first?480/RUN.dur*0.5:1)));
 const ci=()=>RUN.kind==='endless'?2:Math.min(2,RUN.bi+RUN.tier);
+const c1late=()=>RUN.bi===0&&RUN.tier===0&&RUN.kind==='normal'&&!RUN.first&&B.t>180;
 function hpScale(){const m=B.t/60;return RUN.bm.hp*TIERS[RUN.tier].hp*(1+0.12*m+0.07*m*m)*(RUN.first?0.5:1)}
 function newEnemy(type,x,y,o){const E=ENEMY[type];const e=B.free.pop()||{};const hm=hpScale(),m=B.t/60;
- Object.assign(e,{type,x,y,hp:E.hp*hm,max:E.hp*hm,spd:E.spd*R(.9,1.1)*(1+0.03*m)*(RUN.mod&&RUN.mod.spd||1),dmg:E.dmg*RUN.bm.dmg*TIERS[RUN.tier].dmg*(1+0.06*m+0.03*m*m)*(RUN.first?0.6:1),h:E.h,xp:E.xp,armor:E.armor||0,elite:0,boss:0,mini:0,spawn:0.35,slow:0,poison:0,pt:0,hit:0,sq:R(0,6),orbCd:0,dash:0,dashT:0,state:'',act:R(0.5,2),dx:0,dy:0,nx:0,ny:0,cast:0});if(o)Object.assign(e,o);B.en.push(e);
+ Object.assign(e,{type,x,y,hp:E.hp*hm,max:E.hp*hm,spd:E.spd*R(.9,1.1)*(1+0.03*m)*(RUN.mod&&RUN.mod.spd||1),dmg:E.dmg*RUN.bm.dmg*TIERS[RUN.tier].dmg*(1+0.06*m+0.03*m*m)*(c1late()?1+0.3*(m-3):1)*(RUN.first?0.6:1),h:E.h,xp:E.xp,armor:E.armor||0,elite:0,boss:0,mini:0,spawn:0.35,slow:0,poison:0,pt:0,hit:0,sq:R(0,6),orbCd:0,dash:0,dashT:0,state:'',act:R(0.5,2),dx:0,dy:0,nx:0,ny:0,cast:0});if(o)Object.assign(e,o);B.en.push(e);
  if(!S.seenE[type]){S.seenE[type]=1;if(E.d&&type!=='mini')banner('新敌人：'+E.n,E.d)}return e}
 function spawnAround(n,type,radius){const c=B.cat;for(let i=0;i<n&&B.en.length<CAP;i++){const a=Math.random()*6.283,r=radius||Math.hypot(W,H)/2+60;newEnemy(type||mixType(),c.x+Math.cos(a)*r,c.y+Math.sin(a)*r*0.9)}}
 function mixType(){const w=WAVES[minute()][1];const ks=['slime_green','slime_pink','slime_blue'],ws=w.slice(),c2=ci();
@@ -443,7 +444,7 @@ function resume(){if(B){B.paused=false;lastT=now();BUI.cards.innerHTML=cardsRow(
 function battleFrame(dt){if(B.paused)dt=0;const st=B.st,c=B.cat;B.clock+=dt;buildObs();
  // 计时 / 事件 / 刷怪
  if(B.endT<0&&!B.tut&&dt>0){if(!B.bossOn){B.t+=dt;while(B.events.length&&B.t>=B.events[0][0])runEvent(B.events.shift()[1]);
-   const mm=B.t/60,rate=WAVES[minute()][0]*RUN.bm.dens*TIERS[RUN.tier].dens*(RUN.mod&&RUN.mod.dens||1)*(RUN.first?0.75:1)*(mm>8?1+0.12*(mm-8):1);B.acc+=rate*dt;while(B.acc>=1){B.acc--;if(B.en.length<CAP)spawnAround(1)}
+   const mm=B.t/60,rate=WAVES[minute()][0]*RUN.bm.dens*TIERS[RUN.tier].dens*(RUN.mod&&RUN.mod.dens||1)*(RUN.first?0.75:1)*(mm>8?1+0.12*(mm-8):1)*(c1late()?1+0.3*(mm-3):1);B.acc+=rate*dt;while(B.acc>=1){B.acc--;if(B.en.length<CAP)spawnAround(1)}
    if(B.t>=RUN.dur)startBoss()}}
  if(B.lvQ>0&&!B.paused&&B.endT<0&&!ui.querySelector('.mask')){B.paused=true;sfx('lvl');burst(c.x,c.y-50,'#7fd4ff',20,300);cardChoice(0,'升级！Lv.'+(RUN.lv-B.lvQ+1),()=>{B.lvQ--;if(setLv('guard')>=1)RUN.hp=Math.min(RUN.maxhp,RUN.hp+RUN.maxhp*0.15);resume()})}
  // 移动 + 镜头（死区 + 平滑）
