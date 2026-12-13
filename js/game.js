@@ -1,4 +1,4 @@
-import {GOODS,GOOD,RAR,RARC,BIOMES,TAGS,SETS,CARDS,UPS,DAILY,LV_UNLOCK,SKINS,NPCS,TIERS,TALENTS,MODS} from './data.js';
+import {GOODS,GOOD,RAR,RARC,BIOMES,TAGS,SETS,CARDS,UPS,DAILY,LV_UNLOCK,SKINS,NPCS,TIERS,TALENTS,MODS} from './data.js?v=31';
 // ===== 基础 =====
 const W=720; let H=1280, SC=1, DPR=1;
 const cv=document.getElementById('cv'), cx=cv.getContext('2d'), ui=document.getElementById('ui'), stage=document.getElementById('stage');
@@ -306,17 +306,24 @@ function startRun(bm,tier,kind){tier=tier||0;kind=kind||'normal';const first=!S.
 function addCard(k){RUN.cards[k]=(RUN.cards[k]||0)+1;if(k==='hp'){RUN.maxhp+=25;RUN.hp=Math.min(RUN.maxhp,RUN.hp+25)}if(CARDS[k].evo&&!S.evo[k]){S.evo[k]=1;save()}if(B)B.st=stats()}
 function tagCount(t){let n=0;for(const k in RUN.cards)if(CARDS[k].tag===t)n++;return n}// 流派按「种类数」计，鼓励凑不同卡
 const setLv=t=>{const n=tagCount(t);return n>=4?2:n>=2?1:0};
-function cardsRow(){let h='<div class="ups">';for(const k in RUN.cards){const c=CARDS[k];h+='<div class="up" style="border-color:'+RARC[c.r]+'"><img src="'+ic(c.ic)+'"><i>'+RUN.cards[k]+'</i></div>'}h+='</div><div class="tagrow">';for(const t in TAGS){const n=tagCount(t);if(n)h+='<span class="tagc '+(n>=2?'on':'')+'" style="background:'+TAGS[t].c+'">'+TAGS[t].n+' '+n+(n<2?'/2':n<4?'/4':'')+'</span>'}return h+'</div>'}
+function cardsRow(){const ks=Object.keys(RUN.cards).sort((a,b)=>(CARDS[a].evo?2:WEAP.has(a)?0:1)-(CARDS[b].evo?2:WEAP.has(b)?0:1));const z=Math.max(26,Math.min(38,Math.floor(470/Math.max(1,ks.length))-3));let h='<div class="ups">';for(const k of ks){const c=CARDS[k];h+='<div class="up" style="width:'+z+'px;height:'+z+'px;border-color:'+(c.evo?'#8f5ce0':RARC[c.r])+'"><img src="'+ic(c.ic)+'"><i>'+RUN.cards[k]+'</i></div>'}h+='<span class="tagrow">';for(const t in TAGS){const n=tagCount(t);if(n>=2)h+='<span class="tagc on" style="background:'+TAGS[t].c+'">'+TAGS[t].n+n+'</span>'}return h+'</span></div>'}
 // ---- 卡牌三选一 ----
+const WEAP=new Set(['multi','pierce','poison','frost','pulse','chain','orbit','bomb','nova','king']);
+const SLOTS=6;
+const slotCnt=w=>Object.keys(RUN.cards).filter(k=>!CARDS[k].evo&&WEAP.has(k)===w).length;
+const PS={$coin:{n:'小金库',d:'获得 80 金币',ic:'g_coin_pouch',fn:()=>{RUN.gold+=80}},$heal:{n:'鱼干大餐',d:'回复 40% 生命',ic:'up_health',fn:()=>{RUN.hp=Math.min(RUN.maxhp,RUN.hp+RUN.maxhp*0.4)}},$stat:{n:'猫猫点心',d:'攻击 +3%（最多 +45%）',ic:'up_attack',fn:()=>{RUN.bonus=Math.min(0.45,(RUN.bonus||0)+0.03)}}};
 const evoOf=k=>Object.keys(CARDS).find(e=>{const v=CARDS[e].evo;return v&&(v[0]===k||v[2]===k)});
 const evoReady=()=>Object.keys(CARDS).filter(k=>{const e=CARDS[k].evo;return e&&!RUN.cards[k]&&(RUN.cards[e[0]]||0)>=e[1]&&RUN.cards[e[2]]});
-function rollCards(bonus){bonus+=S.tal.luck*2;const ks=Object.keys(CARDS).filter(k=>!CARDS[k].evo&&(RUN.cards[k]||0)<CARDS[k].max);const out=evoReady().slice(0,1);// 可进化时必出
+function rollCards(bonus){bonus+=S.tal.luck*2;const nw=slotCnt(true),np=slotCnt(false);const ks=Object.keys(CARDS).filter(k=>!CARDS[k].evo&&(RUN.cards[k]||0)<CARDS[k].max&&(RUN.cards[k]||(WEAP.has(k)?nw:np)<SLOTS));const out=evoReady().slice(0,1);// 可进化时必出
  for(let i=out.length;i<3;i++){let rr=wpick([0,1,2,3],r=>[60,28+bonus,9+bonus,2+bonus/2][r]);if(i===2&&RUN.sincEpic>=3)rr=Math.max(rr,2);
   let pool=ks.filter(k=>CARDS[k].r===rr&&!out.includes(k));if(!pool.length)pool=ks.filter(k=>!out.includes(k));if(!pool.length)break;
   // 同流派偏好：已有流派的卡 1.8 倍权重，鼓励成型
-  out.push(wpick(pool,k=>1+(tagCount(CARDS[k].tag)?0.8:0)))}return out}
+  out.push(wpick(pool,k=>1+(tagCount(CARDS[k].tag)?0.8:0)))}
+ for(const k in PS){if(out.length>=3)break;out.push(k)}// 栏位满且全部满级：给金币/回血/小属性
+ return out}
 function cardChoice(bonus,title,done){const ch=rollCards(bonus);const box=el('<div><div class="cards"></div><div class="row"></div><p class="note center">同流派集齐 2 / 4 种卡触发效果 · 凑齐配方可进化</p></div>');
- const draw=()=>{const cs=box.firstChild;cs.innerHTML='';ch.forEach(k=>{const c=CARDS[k],tg=TAGS[c.tag],n=tagCount(c.tag),nn=RUN.cards[k]?n:n+1,ev=evoOf(k);const d=el('<button class="card '+(c.r===3?'leg':'')+'" style="border-color:'+RARC[c.r]+';box-shadow:inset 0 14px 0 '+tg.c+'"><span class="rr" style="background:'+(c.evo?'#8f5ce0':RARC[c.r])+'">'+(c.evo?'进化':RAR[c.r])+'</span>'+(RUN.cards[k]?'<span class="st">x'+RUN.cards[k]+'→'+(RUN.cards[k]+1)+'</span>':'')+'<img src="'+ic(c.ic)+'"><div class="cn">'+c.n+'</div><div class="cd">'+c.d+'</div><span class="tg" style="background:'+tg.c+'">'+tg.n+' '+nn+(nn>=4?'':nn>=2?'/4':'/2')+'</span>'+((!RUN.cards[k]&&(nn===2||nn===4))?'<div class="cd" style="color:'+tg.c+';font-weight:900;margin-top:6px">激活：'+SETS[c.tag][nn===4?1:0]+'</div>':'')+(ev&&!RUN.cards[ev]?'<div class="cd" style="color:#8f5ce0;margin-top:4px">⇢ 可进化：'+CARDS[ev].n+'</div>':'')+'</button>');
+ const draw=()=>{const cs=box.firstChild;cs.innerHTML='';ch.forEach(k=>{if(k[0]==='$'){const c=PS[k];const d=el('<button class="card" style="border-color:#c8b88a"><span class="rr" style="background:#b8a47a">补给</span><img src="'+ic(c.ic)+'"><div class="cn">'+c.n+'</div><div class="cd">'+c.d+'</div><div class="cd sl">技能栏已满</div></button>');d.onclick=()=>{sfx('card');c.fn();m.remove();done()};cs.appendChild(d);return}
+  const c=CARDS[k],tg=TAGS[c.tag],n=tagCount(c.tag),nn=RUN.cards[k]?n:n+1,ev=evoOf(k),wk=WEAP.has(k);const d=el('<button class="card '+(c.r===3?'leg':'')+'" style="border-color:'+RARC[c.r]+';box-shadow:inset 0 14px 0 '+tg.c+'"><span class="rr" style="background:'+(c.evo?'#8f5ce0':RARC[c.r])+'">'+(c.evo?'进化':RAR[c.r])+'</span>'+(RUN.cards[k]?'<span class="st">Lv'+RUN.cards[k]+'→'+(RUN.cards[k]+1)+'</span>':'')+'<img src="'+ic(c.ic)+'"><div class="cn">'+c.n+'</div><div class="cd">'+c.d+'</div><span class="tg" style="background:'+tg.c+'">'+tg.n+' '+nn+(nn>=4?'':nn>=2?'/4':'/2')+'</span>'+(c.evo?'':'<div class="cd sl">'+(wk?'武器栏 ':'被动栏 ')+(RUN.cards[k]?'':'新增 ')+(slotCnt(wk)+(RUN.cards[k]?0:1))+'/'+SLOTS+'</div>')+((!RUN.cards[k]&&(nn===2||nn===4))?'<div class="cd" style="color:'+tg.c+';font-weight:900;margin-top:6px">激活：'+SETS[c.tag][nn===4?1:0]+'</div>':'')+(ev&&!RUN.cards[ev]?'<div class="cd" style="color:#8f5ce0;margin-top:4px">⇢ 可进化：'+CARDS[ev].n+'</div>':'')+'</button>');
   d.onclick=()=>{sfx('card');const had=RUN.cards[k];addCard(k);RUN.picks++;RUN.sincEpic=c.r>=2?0:RUN.sincEpic+1;if(c.evo)setTimeout(()=>banner('进化！',c.n),300);else if(!had&&(tagCount(c.tag)===2||tagCount(c.tag)===4))setTimeout(()=>banner('流派激活！',TAGS[c.tag].t+'：'+SETS[c.tag][tagCount(c.tag)>=4?1:0]),300);track('card_pick',{k,r:c.r});m.remove();done()};cs.appendChild(d)})};
  draw();const row=box.children[1];
  const rf=adBtn('看广告 刷新','card_refresh',()=>{const nn=rollCards(bonus+6);ch.splice(0,3,...nn);draw()},'sm');row.appendChild(rf);
@@ -324,10 +331,11 @@ function cardChoice(bonus,title,done){const ch=rollCards(bonus);const box=el('<d
  const m=modal(title||'选择强化',box,{close:false})}
 // ================= 战斗：无尽地图 · 限时生存 =================
 function stats(){const c=k=>RUN.cards[k]||0;const tr=S.up.train,tl=S.tal,mod=RUN.mod||{};
- return {dmg:12*(1+0.08*tr)*(1+0.04*tl.might)*(mod.atk||1)*(1+0.25*c('atk')+0.6*c('king'))*(setLv('claw')>=2?1.3:1),rate:1.7*(1+0.2*c('spd'))*(setLv('claw')>=1?1.2:1),spd:260*(1+0.06*c('spd'))*(1+0.03*tl.haste),
-  shots:1+c('multi')+c('king')+(setLv('star')>=1?1:0),pierce:c('pierce')+(setLv('star')>=2?1:0),crit:0.05+0.12*c('crit'),critM:setLv('claw')>=2?3:2,poison:c('poison'),frost:c('frost'),chain:c('chain'),chainAll:setLv('magic')>=2,statusM:setLv('magic')>=1?2:1,
-  leech:c('leech'),orbit:c('orbit')+(setLv('star')>=2?2:0),bomb:c('bomb'),shield:c('shield'),def:Math.min(0.7,0.12*c('def')+(setLv('guard')>=2?0.2:0)),mag:150*(1+0.6*c('mag')),goldM:(1+0.15*c('mag'))*(1+0.08*S.up.sign)*(1+0.05*tl.greed)*TIERS[RUN.tier].rw,
-  regen:0.35+0.1*tl.heal+0.5*c('regen')+(setLv('guard')>=2?1:0),heart:c('heart'),
+ const dr=(x,k)=>x<=k?x:k+(x-k)*0.5;// 递减收益：超过阈值后只算一半
+ return {dmg:12*(1+0.08*tr)*(1+0.04*tl.might)*(1+(RUN.bonus||0))*(mod.atk||1)*dr(1+0.25*c('atk')+0.6*c('king'),2.2)*(setLv('claw')>=2?1.3:1),rate:Math.min(6,1.7*(1+0.2*c('spd'))*(setLv('claw')>=1?1.2:1)),spd:260*(1+0.06*c('spd'))*(1+0.03*tl.haste),
+  shots:Math.min(7,1+c('multi')+c('king')+(setLv('star')>=1?1:0)),pierce:c('pierce')+(setLv('star')>=2?1:0),crit:0.05+0.12*c('crit'),critM:setLv('claw')>=2?3:2,poison:c('poison'),frost:c('frost'),chain:c('chain'),chainAll:setLv('magic')>=2,statusM:setLv('magic')>=1?2:1,
+  leech:c('leech'),orbit:c('orbit')+(setLv('star')>=2?2:0),bomb:c('bomb'),shield:c('shield'),def:Math.min(0.6,0.12*c('def')+(setLv('guard')>=2?0.2:0)),mag:150*(1+0.6*c('mag')),goldM:(1+0.15*c('mag'))*(1+0.08*S.up.sign)*(1+0.05*tl.greed)*TIERS[RUN.tier].rw,
+  regen:Math.min(4,0.35+0.1*tl.heal+0.5*c('regen')+(setLv('guard')>=2?1:0)),heart:c('heart'),
   novaM:1+0.6*c('nova'),novaCd:9*(1-0.25*c('nova')),pulse:c('pulse'),pulseR:(setLv('magic')>=2?1.5:1)*(c('aurora')?1.6:1),aurora:c('aurora'),meteor:c('meteor'),godclaw:c('godclaw'),aegis:c('aegis')}}
 const ENEMY={slime_green:{n:'青苹果史莱姆',hp:12,spd:70,dmg:5,h:58,xp:1,col:'#9be36b'},slime_pink:{n:'草莓史莱姆',hp:26,spd:52,dmg:6,h:64,xp:2,col:'#ff9ec0'},slime_blue:{n:'水滴史莱姆',hp:9,spd:108,dmg:4,h:56,xp:1,col:'#7cc8ff'},
  charger:{n:'冲冲角角',d:'停下瞄准后直线冲刺，横移躲开',hp:24,spd:60,dmg:7,h:66,xp:3,col:'#ff7a7a',img:'e_charger'},
@@ -371,12 +379,12 @@ function buildObs(){const o=B.obs;o.length=0;const c=B.cam;const i0=Math.floor((
  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)for(const s2 of chunk(i,j).s)if(!s2.gone)o.push(s2)}
 // 椭圆障碍物推出；proj=子弹只检测不推（水面不挡子弹）
 function solid(o,r,proj){for(const s2 of B.obs){if(proj&&s2.water)continue;const R2=s2.rx+r,dx=o.x-s2.x;if(dx>R2||dx<-R2)continue;const dy=(o.y-s2.y)*s2.k;if(dy>R2||dy<-R2)continue;const d2=dx*dx+dy*dy;if(d2<R2*R2){if(proj)return s2;const d=Math.sqrt(d2)||1,pp=R2-d;o.x+=dx/d*pp;o.y+=dy/d*pp/s2.k;o.nx=dx/d;o.ny=dy/d;return s2}}return null}
-function endlessEvents(){const ev=[],cyc=['shrine','elite','swarm','elite'];for(let t=45,i=0;t<3600;t+=30,i++)ev.push([t,cyc[i%4]]);for(let t=300;t<3600;t+=300)ev.push([t,'boss2']);return ev.sort((a,b)=>a[0]-b[0])}
+function endlessEvents(){const ev=[];for(let t=60;t<3600;t+=180)ev.push([t,'shrine']);for(let t=90;t<3600;t+=120)ev.push([t,'elite']);for(let t=150;t<3600;t+=90)ev.push([t,'swarm']);for(let t=300;t<3600;t+=300)ev.push([t,'boss2']);return ev.sort((a,b)=>a[0]-b[0])}
 function startBattle(){mode='battle';ui.innerHTML='';homeUI=null;parts.length=0;floats.length=0;
  B={cat:{x:0,y:0,vx:0,vy:0,face:1,inv:0,atk:0,shot:0,sh:0,shT:8},cam:{x:0,y:0},en:[],pr:[],pk:[],free:[],obs:[],ep:[],met:[],clock:0,shotN:0,metT:2,zaps:[],chunks:new Map(),orbA:0,st:stats(),t:0,acc:0,paused:false,nova:0,guard:0,joy:null,boss:null,bossOn:false,arena:null,endT:-1,lvQ:0,pulseT:3,
   events:RUN.first?[[60,'shrine'],[75,'elite'],[110,'swarm']]:RUN.kind==='endless'?endlessEvents():[[60,'shrine'],[100,'elite'],[150,'swarm'],[165,'shrine'],[200,'elite'],[240,'swarm'],[270,'shrine'],[300,'elite'],[360,'swarm'],[390,'shrine'],[400,'elite'],[450,'swarm']].filter(e=>e[0]<RUN.dur),tut:RUN.first};
  B.need=xpNeed2(1);buildBattleUI();banner(RUN.kind==='endless'?'无尽模式':RUN.kind==='daily'?'每日挑战 · '+RUN.mod.n:'第 '+(RUN.bi+1)+' 章 · '+RUN.bm.n+(RUN.tier?' · '+TIERS[RUN.tier].n:''),RUN.kind==='endless'?'能撑多久就撑多久！':RUN.kind==='daily'?RUN.mod.d:'坚持 '+mmss(RUN.dur)+'，打败首领！')}
-const xpNeed2=l=>Math.round(5+l*3+l*l*0.3);
+const xpNeed2=l=>Math.round(5+l*3+l*l*0.3+l*l*l*0.012);
 let BUI={};
 function buildBattleUI(){ui.innerHTML='';const t=safeT(),b=safeB();
  const top=el('<div class="bhud" style="top:'+(t+8)+'px"><div class="xpb"><b id="bxp"></b><span id="blv">Lv.1</span></div><div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-top:8px"><button class="ib" id="bp" style="font-size:34px;flex:none">❚❚</button><div class="timer" id="btime">00:00</div><div class="pill" style="flex:none"><img src="'+ic('slime_green')+'" style="height:40px"><span id="bk">0</span></div></div><div class="row" style="flex-wrap:nowrap;margin-top:8px;gap:10px"><div class="hpb" id="bhp" style="flex:1"><b></b><span></span></div><div class="pill" style="flex:none;height:52px"><img src="'+ic('g_coin_pouch')+'" style="height:40px"><span id="bg">0</span></div></div><div id="bcards"></div></div>');ui.appendChild(top);
@@ -390,7 +398,11 @@ function buildBattleUI(){ui.innerHTML='';const t=safeT(),b=safeB();
 function setTxt(k,el2,v){if(BUI.last[k]!==v){BUI.last[k]=v;el2.textContent=v}}
 function pauseBattle(){if(!B||B.paused||B.endT>=0)return;B.paused=true;const box=el('<div class="list"></div>');const c=el('<button class="btn">继续战斗</button>');c.onclick=()=>{m.remove();B.paused=false;lastT=now()};
  const s=el('<button class="btn cream">设置</button>');s.onclick=()=>openSettings();const q=el('<button class="btn cream">撤退回家（金币减半）</button>');q.onclick=()=>{m.remove();endRun(false,true)};
- const gd=el('<button class="btn cream">流派 & 进化图鉴</button>');gd.onclick=()=>openGuide();box.append(c,gd,s,q,el('<div class="note center">'+cardsSummary()+'</div>'));const m=modal('暂停',box,{close:false})}
+ const gd=el('<button class="btn cream">流派 & 进化图鉴</button>');gd.onclick=()=>openGuide();box.append(c,gd,s,q,el(skillList()));const m=modal('暂停',box,{close:false})}
+function skillList(){const row=k=>{const c=CARDS[k];return '<div style="display:flex;align-items:center;gap:8px;width:48%"><img src="'+ic(c.ic)+'" style="height:44px"><span style="font-size:21px;font-weight:800">'+c.n+' <b style="color:'+(c.evo?'#8f5ce0':'#c07a10')+'">Lv'+RUN.cards[k]+(c.max?'/'+c.max:'')+'</b></span></div>'};
+ const ks=Object.keys(RUN.cards),ev=ks.filter(k=>CARDS[k].evo),w=ks.filter(k=>!CARDS[k].evo&&WEAP.has(k)),p=ks.filter(k=>!CARDS[k].evo&&!WEAP.has(k));const sec=(t,a)=>a.length?'<div style="font-size:22px;font-weight:900;margin:8px 0 2px">'+t+'</div><div style="display:flex;flex-wrap:wrap;gap:6px 2%">'+a.map(row).join('')+'</div>':'';
+ let ch='';for(const t in TAGS){const n=tagCount(t);ch+='<span class="tagc on" style="background:'+TAGS[t].c+';opacity:'+(n?1:.4)+';font-size:20px;padding:3px 10px;margin-right:6px">'+TAGS[t].n+' '+n+(n>=4?' ★★':n>=2?' ★':'')+'</span>'}
+ return '<div style="text-align:left">'+sec('武器 '+w.length+'/'+SLOTS,w)+sec('被动 '+p.length+'/'+SLOTS,p)+sec('进化',ev)+'<div style="margin-top:10px">'+ch+'</div><div class="note center" style="margin-top:8px">'+cardsSummary()+'</div></div>'}
 function cardsSummary(){const st=B.st;return '攻击 '+Math.round(st.dmg)+' · 攻速 '+st.rate.toFixed(1)+' · 子弹 '+st.shots+' · 暴击 '+Math.round(st.crit*100)+'%'}
 function useNova(){if(!B||B.paused||B.nova>0||B.endT>=0)return;const st=B.st;B.nova=st.novaCd;sfx('nova');shake=8;hitstop=0.06;burst(B.cat.x,B.cat.y-40,'#ffd34d',26,500);B.ring={x:B.cat.x,y:B.cat.y-30,t:0,r:260};
  for(const e of B.en){const d=Math.hypot(e.x-B.cat.x,e.y-B.cat.y);if(d<260){damage(e,st.dmg*3*st.novaM,true);const k=(260-d)/260*70;e.x+=(e.x-B.cat.x)/(d||1)*k;e.y+=(e.y-B.cat.y)/(d||1)*k}}}
@@ -403,9 +415,10 @@ function inRing(o){const a=B.arena;if(!a)return;const dx=o.x-a.x,dy=(o.y-a.y)/0.
 const minute=()=>Math.min(7,Math.floor(B.t/60*(RUN.first?480/RUN.dur*0.5:1)));
 const ci=()=>RUN.kind==='endless'?2:Math.min(2,RUN.bi+RUN.tier);
 const c1late=()=>RUN.bi===0&&RUN.tier===0&&RUN.kind==='normal'&&!RUN.first&&B.t>180;
-function hpScale(){const m=B.t/60;return RUN.bm.hp*TIERS[RUN.tier].hp*(1+0.12*m+0.07*m*m)*(RUN.first?0.5:1)}
+const exo=(m,b)=>RUN.kind==='endless'&&m>10?Math.pow(b,m-10):1;// 无尽 10 分钟后指数增长
+function hpScale(){const m=B.t/60;return RUN.bm.hp*TIERS[RUN.tier].hp*(1+0.12*m+0.07*m*m)*exo(m,1.18)*(RUN.first?0.5:1)}
 function newEnemy(type,x,y,o){const E=ENEMY[type];const e=B.free.pop()||{};const hm=hpScale(),m=B.t/60;
- Object.assign(e,{type,x,y,hp:E.hp*hm,max:E.hp*hm,spd:E.spd*R(.9,1.1)*(1+0.03*m)*(RUN.mod&&RUN.mod.spd||1),dmg:E.dmg*RUN.bm.dmg*TIERS[RUN.tier].dmg*(1+0.06*m+0.03*m*m)*(c1late()?1+0.3*(m-3):1)*(RUN.first?0.6:1),h:E.h,xp:E.xp,armor:E.armor||0,elite:0,boss:0,mini:0,spawn:0.35,slow:0,poison:0,pt:0,hit:0,sq:R(0,6),orbCd:0,dash:0,dashT:0,state:'',act:R(0.5,2),dx:0,dy:0,nx:0,ny:0,cast:0});if(o)Object.assign(e,o);B.en.push(e);
+ Object.assign(e,{type,x,y,hp:E.hp*hm,max:E.hp*hm,spd:E.spd*R(.9,1.1)*(1+0.03*m)*(RUN.mod&&RUN.mod.spd||1),dmg:E.dmg*RUN.bm.dmg*TIERS[RUN.tier].dmg*(1+0.06*m+0.03*m*m)*exo(m,1.1)*(c1late()?1+0.3*(m-3):1)*(RUN.first?0.6:1),h:E.h,xp:E.xp,armor:E.armor||0,elite:0,boss:0,mini:0,spawn:0.35,slow:0,poison:0,pt:0,hit:0,sq:R(0,6),orbCd:0,dash:0,dashT:0,state:'',act:R(0.5,2),dx:0,dy:0,nx:0,ny:0,cast:0});if(o)Object.assign(e,o);B.en.push(e);
  if(!S.seenE[type]){S.seenE[type]=1;if(E.d&&type!=='mini')banner('新敌人：'+E.n,E.d)}return e}
 function spawnAround(n,type,radius){const c=B.cat;for(let i=0;i<n&&B.en.length<CAP;i++){const a=Math.random()*6.283,r=radius||Math.hypot(W,H)/2+60;newEnemy(type||mixType(),c.x+Math.cos(a)*r,c.y+Math.sin(a)*r*0.9)}}
 function mixType(){const w=WAVES[minute()][1];const ks=['slime_green','slime_pink','slime_blue'],ws=w.slice(),c2=ci();
@@ -413,7 +426,7 @@ function mixType(){const w=WAVES[minute()][1];const ks=['slime_green','slime_pin
  let t=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){t-=ws[i];if(t<=0)return ks[i]}return ks[0]}
 const bodyType=()=>{const t=mixType();return t==='bomber'||t==='summoner'||t==='mini'||t==='shooter'?'slime_pink':t};
 function runEvent(kind){const c=B.cat;if(kind==='swarm'){const n=RUN.first?10:Math.round((14+minute()*3)*TIERS[RUN.tier].dens),t=bodyType();for(let i=0;i<n&&B.en.length<CAP;i++){const a=i/n*6.283;newEnemy(t,c.x+Math.cos(a)*460,c.y+Math.sin(a)*420)}banner('史莱姆包围！','冲出去！');sfx('boss')}
- else if(kind==='elite'||kind==='boss2'){const big=kind==='boss2';for(let q=0;q<(big?1:(RUN.mod&&RUN.mod.elite)||1);q++){const a=Math.random()*6.283;const e=newEnemy(big?'slime_green':bodyType(),c.x+Math.cos(a)*520,c.y+Math.sin(a)*480);e.elite=1;e.mini=big?1:0;e.hp=e.max=e.max*(big?40:6);e.h=big?150:e.h*1.6;e.spd=big?55:e.spd*0.85;e.dmg*=big?2:0.75;e.dash=4;e.xp=big?40:12;e.armor=0;B.boss=e}
+ else if(kind==='elite'||kind==='boss2'){const big=kind==='boss2';for(let q=0;q<(big?1:((RUN.mod&&RUN.mod.elite)||1)+(RUN.kind==='endless'?Math.floor(B.t/600):0));q++){const a=Math.random()*6.283;const e=newEnemy(big?'slime_green':bodyType(),c.x+Math.cos(a)*520,c.y+Math.sin(a)*480);e.elite=1;e.mini=big?1:0;e.hp=e.max=e.max*(big?40:6);e.h=big?150:e.h*1.6;e.spd=big?55:e.spd*0.85;e.dmg*=big?2:0.75;e.dash=4;e.xp=big?40:12;e.armor=0;B.boss=e}
   BUI.boss.style.display='';BUI.bn.textContent=big?'首领分身 · 史莱姆大王':'精英 · 狂暴史莱姆';banner(big?'首领分身来袭！':'精英出现！','打倒它掉落宝箱')}
  else if(kind==='shrine'){const a=Math.random()*6.283;B.pk.push({k:'shrine',x:c.x+Math.cos(a)*560,y:c.y+Math.sin(a)*500,vx:0,vy:0,z:0});toast('附近出现了许愿神龛 ✨')}}
 function startBoss(){B.bossOn=true;const c=B.cat;for(const e of B.en){if(!e.boss&&!e.elite){burst(e.x,e.y-20,'#9be36b',3);B.pk.push({k:'xp',v:e.xp,x:e.x,y:e.y,vx:0,vy:0,z:0})}}B.en=B.en.filter(e=>e.elite);
@@ -444,7 +457,7 @@ function resume(){if(B){B.paused=false;lastT=now();BUI.cards.innerHTML=cardsRow(
 function battleFrame(dt){if(B.paused)dt=0;const st=B.st,c=B.cat;B.clock+=dt;buildObs();
  // 计时 / 事件 / 刷怪
  if(B.endT<0&&!B.tut&&dt>0){if(!B.bossOn){B.t+=dt;while(B.events.length&&B.t>=B.events[0][0])runEvent(B.events.shift()[1]);
-   const mm=B.t/60,rate=WAVES[minute()][0]*RUN.bm.dens*TIERS[RUN.tier].dens*(RUN.mod&&RUN.mod.dens||1)*(RUN.first?0.75:1)*(mm>8?1+0.12*(mm-8):1)*(c1late()?1+0.3*(mm-3):1);B.acc+=rate*dt;while(B.acc>=1){B.acc--;if(B.en.length<CAP)spawnAround(1)}
+   const mm=B.t/60,rate=WAVES[minute()][0]*RUN.bm.dens*TIERS[RUN.tier].dens*(RUN.mod&&RUN.mod.dens||1)*(RUN.first?0.75:1)*(mm>8?1+(RUN.kind==='endless'?0.2:0.12)*(mm-8):1)*(c1late()?1+0.3*(mm-3):1);B.acc+=rate*dt;while(B.acc>=1){B.acc--;if(B.en.length<CAP)spawnAround(1)}
    if(B.t>=RUN.dur)startBoss()}}
  if(B.lvQ>0&&!B.paused&&B.endT<0&&!ui.querySelector('.mask')){B.paused=true;sfx('lvl');burst(c.x,c.y-50,'#7fd4ff',20,300);cardChoice(0,'升级！Lv.'+(RUN.lv-B.lvQ+1),()=>{B.lvQ--;if(setLv('guard')>=1)RUN.hp=Math.min(RUN.maxhp,RUN.hp+RUN.maxhp*0.15);resume()})}
  // 移动 + 镜头（死区 + 平滑）

@@ -16,15 +16,15 @@ export const TAGS={claw:{n:'爪',c:'#e8774f',t:'猫爪爆发',d:'攻击 / 攻速
 // 流派效果：集齐 2 / 4 种同流派卡
 export const SETS={claw:['攻速 +20%','暴击伤害 x3，攻击 +30%'],star:['子弹 +1','环绕星 +2，穿透 +1'],magic:['异常伤害 x2','闪电必定弹射，冲击波范围 +50%'],guard:['升级回复 15% 生命','受伤 -20%，每秒回复 +1']};
 export const CARDS={
- atk:{n:'锋利猫爪',d:'攻击 +25%',ic:'up_attack',tag:'claw',r:0,max:8},
- spd:{n:'疾风猫步',d:'攻速 +20%，移速 +6%',ic:'up_speed',tag:'claw',r:0,max:8},
- hp:{n:'元气小鱼干',d:'生命上限 +25，并回复 25',ic:'up_health',tag:'guard',r:0,max:8},
+ atk:{n:'锋利猫爪',d:'攻击 +25%',ic:'up_attack',tag:'claw',r:0,max:5},
+ spd:{n:'疾风猫步',d:'攻速 +20%，移速 +6%',ic:'up_speed',tag:'claw',r:0,max:5},
+ hp:{n:'元气小鱼干',d:'生命上限 +25，并回复 25',ic:'up_health',tag:'guard',r:0,max:5},
  def:{n:'软垫护甲',d:'受到伤害 -12%',ic:'up_defense',tag:'guard',r:0,max:5},
  mag:{n:'招财磁铁',d:'拾取范围 +60%，金币 +15%',ic:'up_magnet',tag:'star',r:0,max:5},
  multi:{n:'星星分裂',d:'每次多发射 1 颗星星',ic:'up_multi',tag:'star',r:1,max:5},
  pierce:{n:'穿心星',d:'星星穿透 +1 个敌人',ic:'c_pierce',tag:'star',r:1,max:4},
- crit:{n:'幸运暴击',d:'暴击率 +12%',ic:'c_crit',tag:'claw',r:1,max:6},
- poison:{n:'毒果冻',d:'命中后中毒，3 秒持续伤害',ic:'c_poison',tag:'magic',r:1,max:6},
+ crit:{n:'幸运暴击',d:'暴击率 +12%',ic:'c_crit',tag:'claw',r:1,max:5},
+ poison:{n:'毒果冻',d:'命中后中毒，3 秒持续伤害',ic:'c_poison',tag:'magic',r:1,max:5},
  frost:{n:'冰晶',d:'命中后减速 40%，叠加更久',ic:'c_frost',tag:'magic',r:1,max:5},
  leech:{n:'吸血爱心',d:'击杀回复 1 生命（每秒最多 1.5 / 2 / 2.5）',ic:'c_leech',tag:'guard',r:2,max:3},
  regen:{n:'猫薄荷茶',d:'每秒回复 +0.5 生命',ic:'g_potion_green',tag:'guard',r:0,max:5},
