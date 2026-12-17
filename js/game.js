@@ -349,8 +349,8 @@ const ENEMY={slime_green:{n:'青苹果史莱姆',hp:12,spd:70,dmg:5,h:58,xp:1,co
  shooter:{n:'蘑菇炮手',d:'保持距离发射种子弹，躲到障碍物后面',hp:18,spd:62,dmg:7,h:64,xp:3,col:'#ff9a3c',img:'e_shooter'},
  tank:{n:'橡果盾卫',d:'减伤 50% 且推不动，用异常伤害磨掉',hp:95,spd:36,dmg:8,h:82,xp:6,col:'#6fd6c0',img:'e_tank',armor:0.5},
  summoner:{n:'幽灵法师',d:'远处不断召唤小果冻，优先击杀',hp:36,spd:50,dmg:5,h:76,xp:5,col:'#c9a8ff',img:'e_summoner'},
- shroom:{n:'蘑菇小兵',hp:13,spd:66,dmg:5,h:62,xp:1,img:'m_shroom'},bee:{n:'花田蜜蜂',hp:9,spd:112,dmg:4,h:58,xp:1,img:'m_bee'},gargoyle:{n:'石像鬼',hp:30,spd:50,dmg:7,h:72,xp:2,img:'m_gargoyle'},crab:{n:'珊瑚寄居蟹',hp:22,spd:60,dmg:6,h:64,xp:2,img:'m_crab',armor:0.2},
- beetle:{n:'晶甲甲虫',hp:28,spd:56,dmg:6,h:64,xp:2,img:'m_beetle',armor:0.25},ghost:{n:'南瓜帽幽灵',hp:11,spd:100,dmg:5,h:66,xp:1,img:'m_ghost'},penguin:{n:'冰原企鹅',hp:16,spd:96,dmg:6,h:66,xp:2,img:'m_penguin'},astral:{n:'星辉灵球',hp:14,spd:104,dmg:6,h:62,xp:2,img:'m_astral'}};
+ shroom:{n:'蘑菇小兵',hp:13,spd:66,dmg:5,h:62,xp:1,img:'m_shroom',col:'#ff8a7a'},bee:{n:'花田蜜蜂',hp:9,spd:112,dmg:4,h:58,xp:1,img:'m_bee',col:'#ffd34d'},gargoyle:{n:'石像鬼',hp:30,spd:50,dmg:7,h:72,xp:2,img:'m_gargoyle',col:'#c9c2b0'},crab:{n:'珊瑚寄居蟹',hp:22,spd:60,dmg:6,h:64,xp:2,img:'m_crab',col:'#ff9a7a',armor:0.2},
+ beetle:{n:'晶甲甲虫',hp:28,spd:56,dmg:6,h:64,xp:2,img:'m_beetle',col:'#b46be0',armor:0.25},ghost:{n:'南瓜帽幽灵',hp:11,spd:100,dmg:5,h:66,xp:1,img:'m_ghost',col:'#ffffff'},penguin:{n:'冰原企鹅',hp:16,spd:96,dmg:6,h:66,xp:2,img:'m_penguin',col:'#8fd8ff'},astral:{n:'星辉灵球',hp:14,spd:104,dmg:6,h:62,xp:2,img:'m_astral',col:'#ffe9a8'}};
 // 新敌人登场时间（秒），按 章节+难度 0/1/2；权重
 const INTRO={charger:[60,60,40],splitter:[100,100,60],bomber:[150,160,100],shooter:[1e9,90,60],tank:[1e9,200,120],summoner:[1e9,1e9,180]};
 const NEWW={charger:0.8,splitter:1,bomber:0.9,shooter:0.6,tank:0.6,summoner:0.35};
@@ -449,7 +449,7 @@ function kill(e){const st=B.st;RUN.kills++;S.stats.kills++;if(Math.random()<0.5|
  if(st.bomb&&Math.random()<0.3*st.bomb){B.ring={x:e.x,y:e.y-20,t:0,r:110};for(const o of B.en)if(o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<110)damage(o,st.dmg*0.9,false);shake=Math.max(shake,3)}
  drop('xp',e.x,e.y,{v:e.xp});if(Math.random()<0.25)drop('gold',e.x,e.y,{v:Math.max(1,Math.round(RI(1,2)*st.goldM))});
  if(Math.random()<0.02*st.dropM)drop('good',e.x,e.y,{g:lootRoll(0)});if(Math.random()<0.006*(1+st.heart))drop('heart',e.x,e.y,{});if(Math.random()<0.004)drop('mag',e.x,e.y,{});
- if(e.mini)for(let i=0;i<3;i++)drop('good',e.x,e.y,{g:lootRoll(1)});if(e.elite){drop('chest',e.x,e.y,{});for(let i=0;i<10;i++)drop('gold',e.x,e.y,{v:2});hitstop=0.15;shake=12;if(B.boss===e){BUI.boss.style.display='none';B.boss=null}}
+ if(e.mini)for(let i=0;i<3;i++)drop('good',e.x,e.y,{g:lootRoll(1)});if(e.elite){drop('chest',e.x,e.y,{});drop('good',e.x,e.y,{g:lootRoll(1)});for(let i=0;i<10;i++)drop('gold',e.x,e.y,{v:2});hitstop=0.15;shake=12;if(B.boss===e){BUI.boss.style.display='none';B.boss=null}}
  if(e.boss){for(let i=0;i<20;i++)drop('gold',e.x,e.y,{v:3});for(let i=0;i<3;i++)drop('good',e.x,e.y,{g:lootRoll(2)});hitstop=0.2;shake=16;BUI.boss.style.display='none';B.boss=null;B.endT=0;B.win=true;for(const p of B.pk)p.auto=1;sfx('lvl')}}
 function lootRoll(minR){const bi=RUN.bi;const pool=GOODS.filter(g=>g.b<=bi&&g.r>=minR&&(g.b===bi||Math.random()<0.4));return wpick(pool.length?pool:GOODS.filter(g=>g.b===bi),g=>[60,30,9,2.5][g.r]*(g.b===bi?1:0.5)).id}
 function addLoot(g,n){RUN.loot[g]=(RUN.loot[g]||0)+n}
