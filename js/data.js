@@ -1,16 +1,22 @@
 // 静态数据：商品、卡牌、关卡、升级、事件
 export const GOODS=[
  {id:'mushroom',n:'香菇',p:8,r:0,b:0},{id:'jelly_green',n:'青苹果冻',p:10,r:0,b:0},{id:'potion_green',n:'草药水',p:18,r:1,b:0},{id:'sword',n:'勇者小剑',p:70,r:2,b:0},
- {id:'jelly_pink',n:'草莓果冻',p:14,r:0,b:1},{id:'potion_red',n:'红莓药水',p:22,r:1,b:1},{id:'scroll',n:'云端古卷',p:36,r:1,b:1},{id:'key_gold',n:'金钥匙',p:60,r:2,b:1},
- {id:'potion_blue',n:'星露药水',p:26,r:1,b:2},{id:'coin_pouch',n:'招财钱袋',p:48,r:1,b:2},{id:'gem_blue',n:'晶洞蓝宝',p:95,r:2,b:2},{id:'star_wand',n:'星星魔杖',p:140,r:3,b:2},
+ {id:'jelly_pink',n:'草莓果冻',p:14,r:0,b:2},{id:'potion_red',n:'红莓药水',p:22,r:1,b:2},{id:'scroll',n:'云端古卷',p:36,r:1,b:2},{id:'key_gold',n:'金钥匙',p:60,r:2,b:2},
+ {id:'potion_blue',n:'星露药水',p:26,r:1,b:4},{id:'coin_pouch',n:'招财钱袋',p:48,r:1,b:4},{id:'gem_blue',n:'晶洞蓝宝',p:95,r:2,b:4},{id:'star_wand',n:'星星魔杖',p:140,r:3,b:4},
 ];
-export const GOOD=Object.fromEntries(GOODS.map(g=>[g.id,g]));
+
+export const GOOD={};
 export const RAR=['普通','稀有','史诗','传说'];
 export const RARC=['#9aa38a','#4fa3e8','#b46be0','#f0a91e'];
 export const BIOMES=[
- {id:'mushroom',n:'蘑菇森林',bg:'bg_mushroom',lv:1,hp:1,dmg:1,dens:1,arena:[362,640,255,140],fill:['#a8e6fb','#cdf3fb']},
- {id:'ruins',n:'云端遗迹',bg:'bg_ruins',lv:3,hp:1.8,dmg:1.15,dens:1.1,arena:[360,610,240,135],fill:['#a8e6fb','#d6f5fb']},
- {id:'crystal',n:'水晶洞窟',bg:'bg_crystal',lv:5,hp:2.8,dmg:1.35,dens:1.2,arena:[372,640,230,135],fill:['#a8e6fb','#d0f2fb']},
+ {id:'mushroom',pk:'mushroom',tile:'tile_mushroom',n:'蘑菇森林',bg:'bg_mushroom',hp:1,dmg:1,dens:1,fill:['#a8e6fb','#cdf3fb'],mobs:['shroom','slime_green','slime_blue'],boss:'b_shroom',bn:'蘑菇国王',el:'暴走蘑菇',atk:['ring','summon'],bc:'#c9a8ff'},
+ {id:'garden',pk:'mushroom',tile:'tile_meadow',n:'阳光花田',bg:'bg_home',hp:1.35,dmg:1.08,dens:1.05,fill:['#bdf0a8','#e3f9cf'],mobs:['bee','shroom','slime_pink'],boss:'b_bee',bn:'蜂后女王',el:'毒针蜂卫',atk:['dash','summon'],bc:'#ffd34d'},
+ {id:'ruins',pk:'ruins',tile:'tile_ruins',n:'云端遗迹',bg:'bg_ruins',hp:1.8,dmg:1.15,dens:1.1,fill:['#a8e6fb','#d6f5fb'],mobs:['gargoyle','slime_green','bee'],boss:'b_golem',bn:'遗迹石像王',el:'石像守卫',atk:['slam','ring'],bc:'#d9c8a0'},
+ {id:'coral',pk:'ruins',tile:'tile_coral',n:'珊瑚海湾',bg:'bg_ruins',hp:2.3,dmg:1.25,dens:1.15,fill:['#9ff0f0','#e8ffff'],mobs:['crab','ghost','slime_blue'],boss:'b_crab',bn:'珊瑚蟹皇',el:'铁钳寄居蟹',atk:['rain','summon'],bc:'#8fd8f0'},
+ {id:'crystal',pk:'crystal',tile:'tile_crystal',n:'水晶洞窟',bg:'bg_crystal',hp:2.8,dmg:1.35,dens:1.2,fill:['#a8e6fb','#d0f2fb'],mobs:['beetle','gargoyle','slime_blue'],boss:'b_crystal',bn:'晶簇巨灵',el:'晶甲甲虫',atk:['cross','ring'],bc:'#c7a6f2'},
+ {id:'autumn',pk:'mushroom',tile:'tile_autumn',n:'琥珀秋林',bg:'bg_sunset',hp:3.4,dmg:1.45,dens:1.25,fill:['#f4b48e','#f9c9a7'],mobs:['ghost','shroom','beetle'],boss:'b_pumpkin',bn:'南瓜魔术师',el:'南瓜幽灵',atk:['tele','rain'],bc:'#ffa64d'},
+ {id:'snow',pk:'crystal',tile:'tile_snow',n:'霜雪冰原',bg:'bg_snow',hp:4.1,dmg:1.55,dens:1.3,fill:['#dff3ff','#f4fbff'],mobs:['penguin','ghost','crab'],boss:'b_yeti',bn:'雪怪大王',el:'冰原企鹅长',atk:['ring','rain'],bc:'#bfe6ff'},
+ {id:'star',pk:'crystal',tile:'tile_starlight',n:'星穹圣殿',bg:'bg_starlight',hp:5,dmg:1.7,dens:1.35,fill:['#3d2f7c','#6a4fb0'],mobs:['astral','ghost','beetle'],boss:'b_astral',bn:'星穹法王',el:'星辉使徒',atk:['rain','spiral','cross'],bc:'#ffe066'},
 ];
 export const TAGS={claw:{n:'爪',c:'#e8774f',t:'猫爪爆发',d:'攻击 / 攻速 / 暴击，单体伤害最高'},star:{n:'星',c:'#e9b52a',t:'星星弹幕',d:'子弹 / 穿透 / 环绕星，清怪最快'},magic:{n:'魔',c:'#8f6be0',t:'元素魔法',d:'中毒 / 冰冻 / 闪电 / 冲击波，控场'},guard:{n:'护',c:'#5fae5a',t:'铁壁生存',d:'护盾 / 护甲 / 回复，最耐打'}};
 // 流派效果：集齐 2 / 4 种同流派卡
@@ -51,11 +57,14 @@ export const UPS={
  train:{n:'猫猫训练',ic:'cat_attack',max:20,base:120,g:1.5,d:l=>'冒险 攻击 +'+(l*8)+'% 生命 +'+(l*8),perk:l=>''},
 };
 export const DAILY=[{c:60},{g:2},{c:120},{g:3},{c:200},{g:4,rare:1},{c:400,g:2,rare:1}];
-export const LV_UNLOCK={3:'解锁新关卡：云端遗迹',5:'解锁新关卡：水晶洞窟',8:'解锁皮肤：夜色茶屋'};
+export const LV_UNLOCK={8:'解锁皮肤：夜色茶屋'};
 export const SKINS=[
- {id:'day',n:'晴空花园',bg:'bg_home',fill:['#a5e9fc','#c9f6fd'],need:'默认'},
- {id:'sunset',n:'黄昏树屋',bg:'bg_sunset',fill:['#f4b48e','#f9c9a7'],ads:5,need:'累计看 5 次广告'},
- {id:'night',n:'夜色茶屋',bg:'bg_night',fill:['#3d2f7c','#6a4fb0'],ads:10,lv:8,need:'累计看 10 次广告 或 达到 8 级'},
+ {id:'day',n:'晴空花园',bg:'bg_home',fill:['#a5e9fc','#c9f6fd'],need:'默认',fx:'fly'},
+ {id:'sunset',n:'黄昏树屋',bg:'bg_sunset',fill:['#f4b48e','#f9c9a7'],ads:5,c:800,need:'累计看 5 次广告 或 800 金币',fx:'leaf',dark:1},
+ {id:'night',n:'夜色茶屋',bg:'bg_night',fill:['#3d2f7c','#6a4fb0'],ads:10,lv:8,c:1800,need:'看 10 次广告 / 8 级 / 1800 金币',fx:'star',dark:1},
+ {id:'sakura',n:'樱花神社',bg:'bg_sakura',fill:['#ffd6e6','#ffeef4'],ads:4,c:1500,need:'看 4 次广告 或 1500 金币',fx:'petal'},
+ {id:'snow',n:'雪国暖屋',bg:'bg_snow',fill:['#dff3ff','#f4fbff'],ads:8,c:3500,need:'看 8 次广告 或 3500 金币',fx:'snow'},
+ {id:'starlight',n:'星辉花房',bg:'bg_starlight',fill:['#3d2f7c','#6a4fb0'],ads:12,c:8000,need:'看 12 次广告 或 8000 金币',fx:'mote',dark:1},
 ];
 export const NPCS={
  rabbit:{img:'npc_rabbit',n:'兔兔'},fox:{img:'npc_fox',n:'狐狸'},bear:{img:'npc_bear',n:'小熊'},
@@ -71,3 +80,27 @@ export const TALENTS={
  luck:{n:'幸运星',ic:'c_crit',max:10,base:400,g:1.45,d:l=>'升级时稀有卡概率 +'+l*2+'%'},
 };
 export const MODS=[{n:'狂暴日',d:'敌人移速 +30%',spd:1.3},{n:'精英日',d:'精英数量翻倍',elite:2},{n:'玻璃猫',d:'生命减半，攻击 +60%',hp:0.5,atk:1.6},{n:'史莱姆潮',d:'刷怪 +40%',dens:1.4}];
+
+// ===== v0.4 =====
+export const GOODS2=[
+ {id:'honey',n:'花田蜂蜜',p:16,r:0,b:1},{id:'wreath',n:'花环',p:28,r:1,b:1},{id:'flute',n:'风之笛',p:75,r:2,b:1},
+ {id:'pearl',n:'海湾珍珠',p:40,r:1,b:3},{id:'lotus',n:'月光睡莲',p:110,r:2,b:3},
+ {id:'maple',n:'红枫叶',p:20,r:0,b:5},{id:'amber',n:'琥珀滴',p:60,r:1,b:5},{id:'chalice',n:'秋收圣杯',p:160,r:3,b:5},
+ {id:'chime',n:'冰晶风铃',p:55,r:1,b:6},{id:'hourglass',n:'霜之沙漏',p:130,r:2,b:6},
+ {id:'prism',n:'星辉棱镜',p:120,r:2,b:7},{id:'feather',n:'星穹羽毛',p:220,r:3,b:7},
+];
+export const CATS=[
+ {id:'black',n:'小黑',img:'cat_idle',cost:0,sk:'星爆猫猫',d:'均衡全能，星爆冷却更短',cards:[],c:'#4f4022',fx:'#fff2a8'},
+ {id:'orange',n:'橘座',img:'cat_orange',cost:600,sk:'招财金铃',d:'拾取 +40%，金币 +25%',cards:['mag'],gold:0.25,c:'#f0a91e',fx:'#ffd34d'},
+ {id:'cow',n:'奶牛',img:'cat_cow',cost:1200,sk:'雷电爪击',d:'移速 +15%，自带连锁闪电',cards:['chain'],spd:0.15,c:'#5a5a5a',fx:'#bfe6ff'},
+ {id:'calico',n:'三花',img:'cat_calico',cost:2200,sk:'花瓣治愈',d:'回复 +0.6/s，自带毒果冻',cards:['poison'],regen:0.6,c:'#e8774f',fx:'#ffc2d6'},
+ {id:'snow',n:'雪球',img:'cat_snow',cost:3800,ads:8,sk:'霜雪光环',d:'自带冰晶，周围敌人减速',cards:['frost'],aura:1,c:'#4fa3e8',fx:'#e8f8ff'},
+ {id:'siamese',n:'暹罗',img:'cat_siamese',cost:6000,sk:'影袭连斩',d:'暴击伤害 +40%，自带幸运暴击',cards:['crit'],critM:0.4,c:'#8b5a3c',fx:'#ff9a9a'},
+ {id:'persian',n:'波斯',img:'cat_persian',cost:9500,ads:15,sk:'星环守护',d:'自带环绕星 + 泡泡护盾',cards:['orbit','shield'],c:'#b46be0',fx:'#e9d6ff'},
+ {id:'golden',n:'金渐层',img:'cat_golden',cost:15000,clear:5,sk:'皇家流星',d:'稀有掉落提升，自带超新星',cards:['nova'],luck:1,c:'#f0a91e',fx:'#ffe066'},
+];
+export const CAT_MAX=15;
+export const catStage=l=>l>=10?2:l>=5?1:0;
+export const STAGES=[{n:'幼猫',s:0.86},{n:'少年',s:1},{n:'成年猫王',s:1.12}];
+export const catCost=l=>Math.round(120*Math.pow(1.32,l-1));
+GOODS.push(...GOODS2);for(const g of GOODS)GOOD[g.id]=g;

@@ -138,3 +138,6 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .timer{font-size:46px;font-weight:900;color:#fff;text-shadow:0 3px 0 #4f4022,0 0 8px rgba(79,64,34,.5);font-variant-numeric:tabular-nums}
 
 .card .sl{font-size:17px;color:#8a7a5a;margin-top:4px}
+
+.dark .ib .lbl{background:rgba(40,28,70,.88)!important;color:#fff!important;text-shadow:none!important}
+.dark .hud div{text-shadow:0 2px 0 #1e1438,0 0 6px #1e1438!important}
