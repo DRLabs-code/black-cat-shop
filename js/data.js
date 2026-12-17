@@ -9,14 +9,14 @@ export const GOOD={};
 export const RAR=['普通','稀有','史诗','传说'];
 export const RARC=['#9aa38a','#4fa3e8','#b46be0','#f0a91e'];
 export const BIOMES=[
- {id:'mushroom',pk:'mushroom',tile:'tile_mushroom',n:'蘑菇森林',bg:'bg_mushroom',hp:1,dmg:1,dens:1,fill:['#a8e6fb','#cdf3fb'],mobs:['shroom','slime_green','slime_blue'],boss:'b_shroom',bn:'蘑菇国王',el:'暴走蘑菇',atk:['ring','summon'],bc:'#c9a8ff'},
- {id:'garden',pk:'mushroom',tile:'tile_meadow',n:'阳光花田',bg:'bg_home',hp:1.35,dmg:1.08,dens:1.05,fill:['#bdf0a8','#e3f9cf'],mobs:['bee','shroom','slime_pink'],boss:'b_bee',bn:'蜂后女王',el:'毒针蜂卫',atk:['dash','summon'],bc:'#ffd34d'},
- {id:'ruins',pk:'ruins',tile:'tile_ruins',n:'云端遗迹',bg:'bg_ruins',hp:1.8,dmg:1.15,dens:1.1,fill:['#a8e6fb','#d6f5fb'],mobs:['gargoyle','slime_green','bee'],boss:'b_golem',bn:'遗迹石像王',el:'石像守卫',atk:['slam','ring'],bc:'#d9c8a0'},
- {id:'coral',pk:'ruins',tile:'tile_coral',n:'珊瑚海湾',bg:'bg_ruins',hp:2.3,dmg:1.25,dens:1.15,fill:['#9ff0f0','#e8ffff'],mobs:['crab','ghost','slime_blue'],boss:'b_crab',bn:'珊瑚蟹皇',el:'铁钳寄居蟹',atk:['rain','summon'],bc:'#8fd8f0'},
- {id:'crystal',pk:'crystal',tile:'tile_crystal',n:'水晶洞窟',bg:'bg_crystal',hp:2.8,dmg:1.35,dens:1.2,fill:['#a8e6fb','#d0f2fb'],mobs:['beetle','gargoyle','slime_blue'],boss:'b_crystal',bn:'晶簇巨灵',el:'晶甲甲虫',atk:['cross','ring'],bc:'#c7a6f2'},
- {id:'autumn',pk:'mushroom',tile:'tile_autumn',n:'琥珀秋林',bg:'bg_sunset',hp:3.4,dmg:1.45,dens:1.25,fill:['#f4b48e','#f9c9a7'],mobs:['ghost','shroom','beetle'],boss:'b_pumpkin',bn:'南瓜魔术师',el:'南瓜幽灵',atk:['tele','rain'],bc:'#ffa64d'},
- {id:'snow',pk:'crystal',tile:'tile_snow',n:'霜雪冰原',bg:'bg_snow',hp:4.1,dmg:1.55,dens:1.3,fill:['#dff3ff','#f4fbff'],mobs:['penguin','ghost','crab'],boss:'b_yeti',bn:'雪怪大王',el:'冰原企鹅长',atk:['ring','rain'],bc:'#bfe6ff'},
- {id:'star',pk:'crystal',tile:'tile_starlight',n:'星穹圣殿',bg:'bg_starlight',hp:5,dmg:1.7,dens:1.35,fill:['#3d2f7c','#6a4fb0'],mobs:['astral','ghost','beetle'],boss:'b_astral',bn:'星穹法王',el:'星辉使徒',atk:['rain','spiral','cross'],bc:'#ffe066'},
+ {id:'mushroom',pk:'mushroom',tile:'tile_mushroom',icon:'m_bigshroom',n:'蘑菇森林',bg:'bg_mushroom',hp:1,dmg:1,dens:1,fill:['#a8e6fb','#cdf3fb'],mobs:['shroom','slime_green','slime_blue'],boss:'b_shroom',bn:'蘑菇国王',el:'暴走蘑菇',atk:['ring','summon'],bc:'#c9a8ff'},
+ {id:'garden',pk:'garden',tile:'tile_meadow',icon:'gd_windmill',n:'阳光花田',bg:'bg_home',hp:1.35,dmg:1.08,dens:1.05,fill:['#bdf0a8','#e3f9cf'],mobs:['bee','shroom','slime_pink'],boss:'b_bee',bn:'蜂后女王',el:'毒针蜂卫',atk:['dash','summon'],bc:'#ffd34d'},
+ {id:'ruins',pk:'ruins',tile:'tile_ruins',icon:'r_arch',n:'云端遗迹',bg:'bg_ruins',hp:1.8,dmg:1.15,dens:1.1,fill:['#a8e6fb','#d6f5fb'],mobs:['gargoyle','slime_green','bee'],boss:'b_golem',bn:'遗迹石像王',el:'石像守卫',atk:['slam','ring'],bc:'#d9c8a0'},
+ {id:'coral',pk:'coral',tile:'tile_coral',icon:'cr_pink',n:'珊瑚海湾',bg:'bg_ruins',hp:2.3,dmg:1.25,dens:1.15,fill:['#9ff0f0','#e8ffff'],mobs:['crab','ghost','slime_blue'],boss:'b_crab',bn:'珊瑚蟹皇',el:'铁钳寄居蟹',atk:['rain','summon'],bc:'#8fd8f0'},
+ {id:'crystal',pk:'crystal',tile:'tile_crystal',icon:'c2_trio',n:'水晶洞窟',bg:'bg_crystal',hp:2.8,dmg:1.35,dens:1.2,fill:['#a8e6fb','#d0f2fb'],mobs:['beetle','gargoyle','slime_blue'],boss:'b_crystal',bn:'晶簇巨灵',el:'晶甲甲虫',atk:['cross','ring'],bc:'#c7a6f2'},
+ {id:'autumn',pk:'autumn',tile:'tile_autumn',icon:'au_tree',n:'琥珀秋林',bg:'bg_sunset',hp:3.4,dmg:1.45,dens:1.25,fill:['#f4b48e','#f9c9a7'],mobs:['ghost','shroom','beetle'],boss:'b_pumpkin',bn:'南瓜魔术师',el:'南瓜幽灵',atk:['tele','rain'],bc:'#ffa64d'},
+ {id:'snow',pk:'snow',tile:'tile_snow',icon:'sn_igloo',n:'霜雪冰原',bg:'bg_snow',hp:4.1,dmg:1.55,dens:1.3,fill:['#dff3ff','#f4fbff'],mobs:['penguin','ghost','crab'],boss:'b_yeti',bn:'雪怪大王',el:'冰原企鹅长',atk:['ring','rain'],bc:'#bfe6ff'},
+ {id:'star',pk:'star',tile:'tile_starlight',icon:'st_fountain',n:'星穹圣殿',bg:'bg_starlight',hp:5,dmg:1.7,dens:1.35,fill:['#261c54','#4a348c'],mobs:['astral','ghost','beetle'],boss:'b_astral',bn:'星穹法王',el:'星辉使徒',atk:['rain','spiral','cross'],bc:'#ffe066'},
 ];
 export const TAGS={claw:{n:'爪',c:'#e8774f',t:'猫爪爆发',d:'攻击 / 攻速 / 暴击，单体伤害最高'},star:{n:'星',c:'#e9b52a',t:'星星弹幕',d:'子弹 / 穿透 / 环绕星，清怪最快'},magic:{n:'魔',c:'#8f6be0',t:'元素魔法',d:'中毒 / 冰冻 / 闪电 / 冲击波，控场'},guard:{n:'护',c:'#5fae5a',t:'铁壁生存',d:'护盾 / 护甲 / 回复，最耐打'}};
 // 流派效果：集齐 2 / 4 种同流派卡

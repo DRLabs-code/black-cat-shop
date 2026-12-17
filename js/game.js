@@ -1,4 +1,4 @@
-import {GOODS,GOOD,RAR,RARC,BIOMES,TAGS,SETS,CARDS,UPS,DAILY,LV_UNLOCK,SKINS,NPCS,TIERS,TALENTS,MODS,CATS,CAT_MAX,catStage,STAGES,catCost} from './data.js?v=41';
+import {GOODS,GOOD,RAR,RARC,BIOMES,TAGS,SETS,CARDS,UPS,DAILY,LV_UNLOCK,SKINS,NPCS,TIERS,TALENTS,MODS,CATS,CAT_MAX,catStage,STAGES,catCost} from './data.js?v=42';
 // ===== 基础 =====
 const W=720; let H=1280, SC=1, DPR=1;
 const cv=document.getElementById('cv'), cx=cv.getContext('2d'), ui=document.getElementById('ui'), stage=document.getElementById('stage');
@@ -357,7 +357,7 @@ const dailyMod=()=>MODS[daySeed()%MODS.length];
 function dailyBiome(){const n=Math.max(1,BIOMES.filter((b,i)=>chapOpen(i)).length);return BIOMES[(daySeed()>>>3)%n]}
 function openBiome(){const box=el('<div class="list"></div>');
  BIOMES.forEach((bm,i)=>{const lock=!chapOpen(i);const cl=S.cleared[i]||0;const best=S.bestT[i];
-  const li=el('<div class="li"><img src="'+A+bm.bg+'.jpg" style="width:104px;height:104px;object-fit:cover;border-radius:16px'+(lock?';filter:grayscale(1)':'')+'"><div class="t"><b>第 '+(i+1)+' 章 · '+bm.n+'</b><br><span class="note">'+(lock?'通关第 '+i+' 章解锁':(cl?'已通关 '+TIERS[cl-1].n+' ✓ ':'')+(best?'最佳 '+mmss(best):'坚持 8 分钟，打败首领'))+'</span><div class="row tiers" style="justify-content:flex-start;gap:8px;margin-top:6px;flex-wrap:nowrap"></div></div></div>');
+  const li=el('<div class="li"><div style="width:104px;height:104px;border-radius:16px;flex:none;background:url('+A+bm.tile+'.jpg) center/cover;border:3px solid #d1905d;display:flex;align-items:center;justify-content:center;overflow:hidden'+(lock?';filter:grayscale(1)':'')+'"><img src="'+ic(bm.icon||'m_bigshroom')+'" style="width:86px;height:86px;object-fit:contain"></div><div class="t"><b>第 '+(i+1)+' 章 · '+bm.n+'</b><br><span class="note">'+(lock?'通关第 '+i+' 章解锁':(cl?'已通关 '+TIERS[cl-1].n+' ✓ ':'')+(best?'最佳 '+mmss(best):'坚持 8 分钟，打败首领'))+'</span><div class="row tiers" style="justify-content:flex-start;gap:8px;margin-top:6px;flex-wrap:nowrap"></div></div></div>');
   const tr=li.querySelector('.tiers');
   TIERS.forEach((T,t)=>{const tl=lock||cl<t;const b=el('<button class="btn sm" style="background:'+T.c+';font-size:22px;padding:0 12px;min-width:0;height:54px"'+(tl?' disabled':'')+'>'+(tl?'🔒':'')+T.n+'</button>');b.onclick=()=>{if(tl)return;sfx('click');m.remove();startRun(bm,t)};tr.appendChild(b)});
   box.appendChild(li)});
@@ -429,21 +429,47 @@ const ENEMY={slime_green:{n:'青苹果史莱姆',hp:12,spd:70,dmg:5,h:58,xp:1,co
 // 新敌人登场时间（秒），按 章节+难度 0/1/2；权重
 const INTRO={charger:[60,60,40],splitter:[100,100,60],bomber:[150,160,100],shooter:[1e9,90,60],tank:[1e9,200,120],summoner:[1e9,1e9,180]};
 const NEWW={charger:0.8,splitter:1,bomber:0.9,shooter:0.6,tank:0.6,summoner:0.35};
-const SOLID={m_bigshroom:1,m_rock:1,m_stump:1,r_block:1,r_column:1,r_pillar:1,c2_boulder:1,c2_geode:1,c2_mossrock:1};
-const WALL={mushroom:['m_rock','m_stump','m_bigshroom'],ruins:['r_block','r_column','r_pillar'],crystal:['c2_boulder','c2_rock','c2_mossrock']};
+const SOLID={m_bigshroom:1,m_rock:1,m_stump:1,r_block:1,r_column:1,r_pillar:1,c2_boulder:1,c2_geode:1,c2_mossrock:1,
+ gd_windmill:1,gd_hive:1,gd_fence:1,gd_hay:1,gd_arch:1,cr_pink:1,cr_tube:1,cr_palm:1,cr_boat:1,cr_castle:1,
+ au_tree:1,au_stump:1,au_scarecrow:1,au_lantern:1,sn_pine:1,sn_snowman:1,sn_crystal:1,sn_igloo:1,sn_rock:1,sn_sign:1,
+ st_pillar:1,st_crystal:1,st_armillary:1,st_orb:1,st_fountain:1,st_tree:1};
+const WALL={mushroom:['m_rock','m_stump','m_bigshroom'],garden:['gd_fence','gd_hay','gd_hive'],ruins:['r_block','r_column','r_pillar'],
+ coral:['cr_pink','cr_tube','cr_castle'],crystal:['c2_boulder','c2_rock','c2_mossrock'],autumn:['au_tree','au_stump','au_lantern'],
+ snow:['sn_rock','sn_pine','sn_crystal'],star:['st_pillar','st_crystal','st_orb']};
 // 每分钟：刷怪速度(只/秒)，绿/粉/蓝 权重
 const WAVES=[[0.7,[1,0,0]],[1.0,[3,1,0]],[1.35,[2,1,1]],[1.8,[2,2,2]],[2.7,[1,2,2]],[3.3,[1,3,3]],[3.9,[1,3,4]],[4.5,[1,4,4]]];
 const CAP=150, CAMY=0.52, TILE=384, CHUNK=360;
-const PROPS={mushroom:'m_bigshroom m_brownshrooms m_fern m_flowers m_grass m_orangeshrooms m_rock m_stump',ruins:'r_arch r_block r_cloud r_column r_fallen r_lantern r_pillar r_pot r_rubble',crystal:'c2_aqua c2_boulder c2_geode c2_lantern c2_mossrock c2_pink c2_rock c2_trio'};
-const DOTS={mushroom:['#fff6f0','#ffc2d6','#fff2a8'],ruins:['#9bc46a','#f7d7e2','#ffffff'],crystal:['#ffd1f0','#bdf2ff','#e9d6ff']};
+const PROPS={
+ mushroom:'m_bigshroom m_brownshrooms m_fern m_flowers m_grass m_orangeshrooms m_rock m_stump',
+ garden:'gd_windmill gd_hive gd_sunflower gd_tulip gd_lavender gd_fence gd_hay gd_bush gd_arch',
+ ruins:'r_arch r_block r_cloud r_column r_fallen r_lantern r_pillar r_pot r_rubble',
+ coral:'cr_pink cr_tube cr_clam cr_palm cr_boat cr_shells cr_castle cr_anemone',
+ crystal:'c2_aqua c2_boulder c2_geode c2_lantern c2_mossrock c2_pink c2_rock c2_trio',
+ autumn:'au_tree au_redbush au_pumpkins au_jack au_leaves au_stump au_scarecrow au_lantern',
+ snow:'sn_pine sn_snowman sn_crystal sn_igloo sn_rock sn_sled sn_bush sn_sign',
+ star:'st_pillar st_crystal st_wand st_armillary st_orb st_moon st_fountain st_tree'
+};
+const DOTS={
+ mushroom:['#fff6f0','#ffc2d6','#fff2a8'],garden:['#ffe866','#ff9ec4','#c4a0ff'],
+ ruins:['#9bc46a','#f7d7e2','#ffffff'],coral:['#ffb8cc','#9ff0f0','#fff3c4'],
+ crystal:['#ffd1f0','#bdf2ff','#e9d6ff'],autumn:['#ff9f43','#ff6b4a','#ffd369'],
+ snow:['#ffffff','#cceeff','#e6f7ff'],star:['#ffe680','#c9a8ff','#8fe8ff']
+};
 const PIMG={};function pimg(n){if(!PIMG[n]){PIMG[n]=new Image();PIMG[n].src=ic(n)}return PIMG[n]}
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-const GROUND={mushroom:{patch:['#c6ec86','#86c75c','#e3f09a','#a9dc74'],path:['#efdcae','#b9925f'],pond:['#8fd8f0','#e2f8ff'],stone:'#e9e2cf'},
+const GROUND={
+ mushroom:{patch:['#c6ec86','#86c75c','#e3f09a','#a9dc74'],path:['#efdcae','#b9925f'],pond:['#8fd8f0','#e2f8ff'],stone:'#e9e2cf'},
+ garden:{patch:['#d8f59a','#ffe89e','#b4e882','#f4f8b8'],path:['#f5e4b8','#c49a5c'],pond:['#8ce2f7','#e4fbff'],stone:'#f4ebd4'},
  ruins:{patch:['#fff0c8','#dcc28e','#bfe08a','#f3d9a8'],path:['#f2e2bd','#b9925f'],pond:['#bfe08a','#8fbf5a'],stone:'#efe4cc'},
- crystal:{patch:['#f1dcff','#c7a6f2','#c4f2e4','#ffd6ef'],path:['#e6d4fa','#9c7cc8'],pond:['#9ff0f0','#e8ffff'],stone:'#d9c8f2'}};
+ coral:{patch:['#f7e6bd','#a8ebe8','#ffd4c8','#e8f5d4'],path:['#f6e5be','#c7a26c'],pond:['#6bd8e8','#d4faff'],stone:'#f2e6d0'},
+ crystal:{patch:['#f1dcff','#c7a6f2','#c4f2e4','#ffd6ef'],path:['#e6d4fa','#9c7cc8'],pond:['#9ff0f0','#e8ffff'],stone:'#d9c8f2'},
+ autumn:{patch:['#f7c57c','#e89b5a','#ffd88e','#d98a4e'],path:['#e6be8a','#9c6638'],pond:['#8ec4d6','#d6eff7'],stone:'#d9b68c'},
+ snow:{patch:['#e8f6ff','#cce8fa','#ffffff','#d4ecfc'],path:['#dcecf7','#8fb0c9'],pond:['#8cd2f2','#e8f8ff'],stone:'#d8e6f2'},
+ star:{patch:['#3e2c78','#5a3d9c','#2c2060','#6b48b5'],path:['#4a3880','#8f76c9'],pond:['#7c5ce6','#d6c4ff'],stone:'#6d5b9e'}
+};
 const BLOB={};function blob(c){if(!BLOB[c]){const o=document.createElement('canvas');o.width=o.height=128;const g=o.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,c);gr.addColorStop(0.6,c);gr.addColorStop(1,c+'00');g.fillStyle=gr;g.fillRect(0,0,128,128);BLOB[c]=o}return BLOB[c]}
 function chunk(i,j){const k=i+','+j;let c=B.chunks.get(k);if(c)return c;const r=rng((RUN.seed^(i*73856093)^(j*19349663))>>>0);const id=RUN.bm.pk,G=GROUND[id];const names=PROPS[id].split(' ');const X=()=>i*CHUNK+r()*CHUNK,Y=()=>j*CHUNK+r()*CHUNK;c={p:[],d:[],pa:[],st:[],po:null};
- const np=2+Math.floor(r()*3);for(let q=0;q<np;q++)c.pa.push({x:X(),y:Y(),rx:90+r()*130,ry:50+r()*70,c:G.patch[Math.floor(r()*4)],a:0.35+r()*0.3});
+ const np=2+Math.floor(r()*3);for(let q=0;q<np;q++)c.pa.push({x:X(),y:Y(),rx:90+r()*130,ry:50+r()*70,c:G.patch[Math.floor(r()*4)],a:(id==='star'?0.14+r()*0.12:0.32+r()*0.26)});
  if(r()<0.16){c.po={x:i*CHUNK+90+r()*180,y:j*CHUNK+90+r()*180,rx:60+r()*50,ry:30+r()*22}}
  if(r()<0.35){let x=X(),y=Y();const dx=r()*2-1,dy=(r()*2-1)*0.5;for(let q=0;q<6;q++){c.st.push({x,y,rx:15+r()*7,ry:8+r()*4});x+=dx*46+r()*10;y+=dy*46+r()*8}}
  const nc=2+Math.floor(r()*3);for(let q=0;q<nc;q++){const fx=X(),fy=Y(),col=DOTS[id][Math.floor(r()*3)];for(let z=0;z<7;z++)c.d.push({x:fx+(r()-0.5)*60,y:fy+(r()-0.5)*34,c:col,r:3+r()*3})}
