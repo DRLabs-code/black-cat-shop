@@ -1,4 +1,4 @@
-import {GOODS,GOOD,RAR,RARC,BIOMES,TAGS,SETS,CARDS,UPS,DAILY,LV_UNLOCK,SKINS,NPCS,TIERS,TALENTS,MODS,CATS,CAT_MAX,catStage,STAGES,catCost} from './data.js?v=42';
+import {GOODS,GOOD,RAR,RARC,BIOMES,TAGS,SETS,CARDS,UPS,DAILY,LV_UNLOCK,SKINS,NPCS,TIERS,TALENTS,MODS,CATS,CAT_MAX,catStage,STAGES,catCost} from './data.js?v=43';
 // ===== 基础 =====
 const W=720; let H=1280, SC=1, DPR=1;
 const cv=document.getElementById('cv'), cx=cv.getContext('2d'), ui=document.getElementById('ui'), stage=document.getElementById('stage');
@@ -259,7 +259,9 @@ function buildHome(){ui.innerHTML='';mode='home';initHomeCat();const t=safeT(),b
  const go=el('<div class="row" style="position:absolute;left:0;right:0;bottom:'+(b+30)+'px"><button class="btn go" id="go">出发冒险</button></div>');homeUI.appendChild(go);
  go.querySelector('#go').onclick=()=>{sfx('click');openBiome()};
  refreshHome();tutStep()}
-function refreshHome(){if(mode!=='home'||!homeUI)return;homeUI.classList.toggle('dark',!!skin().dark);normShelves();const q=s=>homeUI.querySelector(s);
+const SHK=['panel','border','border2','awn1','awn2','awnedge','t1','t2','tbd','slot1','slot2','slotbd'];
+function applyShelfTheme(){const sk=skin(),u=sk.ui,rs=document.body.style;SHK.forEach((k,i)=>u?rs.setProperty('--sh-'+k,u[i]):rs.removeProperty('--sh-'+k));const dk=sk.id==='night'||sk.id==='starlight';[['ink','#fff1d6'],['price','#ffd66e'],['count','#ffe9c2'],['note','#f3e2c4']].forEach(([k,v])=>dk?rs.setProperty('--sh-'+k,v):rs.removeProperty('--sh-'+k))}
+function refreshHome(){if(mode!=='home'||!homeUI)return;homeUI.classList.toggle('dark',!!skin().dark);applyShelfTheme();normShelves();const q=s=>homeUI.querySelector(s);
  q('#hlv').textContent=S.lvl;q('#hxp').style.width=(S.xp/xpNeed(S.lvl)*100)+'%';q('#hcoin span').textContent=fmt(S.coins);
  const sl=q('#slots');sl.innerHTML='';S.shelves.forEach((s,i)=>{const d=el(s&&s.n>0?'<button class="slot"><span class="pr">'+salePrice(s.g)+'</span><img src="'+ic('g_'+s.g)+'"><span class="c">x'+s.n+'</span></button>':'<button class="slot empty"><span class="note">空</span></button>');
   d.onclick=()=>{sfx('click');openSlot(i)};sl.appendChild(d)});
@@ -841,36 +843,14 @@ const hops=[];
 function drawShelfItem(sx,sy,slot,idx){
  if(!slot||slot.n<=0)return;
  const g=GOOD[slot.g],im=gimg(slot.g);
- cx.fillStyle='rgba(79,64,34,.24)';cx.beginPath();cx.ellipse(sx,sy-2,16,6,0,0,7);cx.fill();
- if(g&&g.r>=2){cx.globalAlpha=0.28+0.2*Math.sin(now()*4+idx);cx.fillStyle=RARC[g.r];cx.beginPath();cx.ellipse(sx,sy-22,22,22,0,0,7);cx.fill();cx.globalAlpha=1}
- spr(im,sx,sy-1,44);
- if(slot.n>1){
-  const bx=sx+16,by=sy-3;
-  cx.fillStyle='#fffaf0';cx.strokeStyle='#7a5330';cx.lineWidth=2;
-  cx.beginPath();if(cx.roundRect)cx.roundRect(bx-13,by-11,26,17,7);else cx.rect(bx-13,by-11,26,17);cx.fill();cx.stroke();
-  cx.font='900 13px -apple-system,sans-serif';cx.textAlign='center';cx.fillStyle='#5a3b1e';cx.fillText('x'+slot.n,bx,by+2);
- }
+ cx.fillStyle='rgba(35,20,10,0.32)';cx.beginPath();cx.ellipse(sx,sy+1,17,5.5,0,0,7);cx.fill();
+ if(g&&g.r>=2){cx.save();cx.globalAlpha=0.22+0.16*Math.sin(now()*4+idx);cx.fillStyle=RARC[g.r];cx.beginPath();cx.ellipse(sx,sy-20,19,19,0,0,7);cx.fill();cx.restore()}
+ if(im&&im.width){const h=44,w=h*im.width/im.height,t=skin().tint;if(t&&t!=='none'&&'filter' in cx)cx.filter=t;cx.drawImage(im,sx-w/2,sy-h,w,h);cx.filter='none'}
 }
 function drawDisplayShelf(oy){
- const sh=skin().shelf||{box:[72,198,524,62,-56],pal:['#9e6638','#b87a46','#e8b377','#dfaa6e','#b97d46']};
- const st=S.shelves;
+ const sh=skin().shelf,st=S.shelves;
  cx.save();
- if(sh.slots){
-  sh.slots.forEach(([sx,sy],idx)=>drawShelfItem(sx,sy+oy,st[idx],idx));
- }else{
-  const [xL,xR,y0,tierH,slant]=sh.box,pal=sh.pal,yTop=y0+oy;
-  cx.lineJoin='round';cx.lineCap='round';cx.strokeStyle='#4f4022';cx.lineWidth=3;
-  cx.fillStyle=pal[0];cx.beginPath();cx.moveTo(xL,yTop+12);cx.lineTo(xR,yTop+12+slant);cx.lineTo(xR,yTop+tierH*3+16+slant);cx.lineTo(xL,yTop+tierH*3+16);cx.closePath();cx.fill();cx.stroke();
-  cx.fillStyle=pal[1];cx.beginPath();cx.moveTo(xL-14,yTop+5);cx.lineTo(xL,yTop+12);cx.lineTo(xL,yTop+tierH*3+16);cx.lineTo(xL-14,yTop+tierH*3+9);cx.closePath();cx.fill();cx.stroke();
-  cx.fillStyle=pal[2];cx.beginPath();cx.moveTo(xL-14,yTop+5);cx.lineTo(xR-14,yTop+5+slant);cx.lineTo(xR+4,yTop+14+slant);cx.lineTo(xL+4,yTop+14);cx.closePath();cx.fill();cx.stroke();
-  for(let r=0;r<3;r++){
-   const py=yTop+(r+1)*tierH+8;
-   cx.fillStyle=pal[3];cx.beginPath();cx.moveTo(xL-10,py-6);cx.lineTo(xR-6,py-6+slant);cx.lineTo(xR+4,py+1+slant);cx.lineTo(xL+2,py+1);cx.closePath();cx.fill();cx.stroke();
-   cx.fillStyle=pal[4];cx.beginPath();cx.moveTo(xL+2,py+1);cx.lineTo(xR+4,py+1+slant);cx.lineTo(xR+4,py+9+slant);cx.lineTo(xL+2,py+9);cx.closePath();cx.fill();cx.stroke();
-   for(let col=0;col<2;col++){const idx=r*2+col,t=col===0?0.30:0.74;drawShelfItem(xL+(xR-xL)*t,py-2+slant*t,st[idx],idx)}
-  }
-  cx.fillStyle=pal[1];cx.beginPath();cx.moveTo(xL-14,yTop+5);cx.lineTo(xL-4,yTop+10);cx.lineTo(xL-4,yTop+tierH*3+14);cx.lineTo(xL-14,yTop+tierH*3+9);cx.closePath();cx.fill();cx.stroke();
- }
+ sh.slots.forEach(([sx,sy],idx)=>drawShelfItem(sx,sy+oy,st[idx],idx));
  cx.restore();
  for(let i=hops.length-1;i>=0;i--){const h=hops[i];h.t+=1/60;const k=h.t/0.8;if(k>=1){hops.splice(i,1);continue}spr(gimg(h.g),h.x+(h.tx-h.x)*k,h.y+(h.ty-h.y)*k-Math.sin(k*3.14)*80,44,false,1-k*0.6)}
 }
