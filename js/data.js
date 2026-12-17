@@ -90,14 +90,14 @@ export const GOODS2=[
  {id:'prism',n:'星辉棱镜',p:120,r:2,b:7},{id:'feather',n:'星穹羽毛',p:220,r:3,b:7},
 ];
 export const CATS=[
- {id:'black',n:'小黑',img:'cat_idle',cost:0,sk:'星爆猫猫',d:'均衡全能，星爆冷却更短',cards:[],c:'#4f4022',fx:'#fff2a8'},
- {id:'orange',n:'橘座',img:'cat_orange',cost:600,sk:'招财金铃',d:'拾取 +40%，金币 +25%',cards:['mag'],gold:0.25,c:'#f0a91e',fx:'#ffd34d'},
- {id:'cow',n:'奶牛',img:'cat_cow',cost:1200,sk:'雷电爪击',d:'移速 +15%，自带连锁闪电',cards:['chain'],spd:0.15,c:'#5a5a5a',fx:'#bfe6ff'},
- {id:'calico',n:'三花',img:'cat_calico',cost:2200,sk:'花瓣治愈',d:'回复 +0.6/s，自带毒果冻',cards:['poison'],regen:0.6,c:'#e8774f',fx:'#ffc2d6'},
- {id:'snow',n:'雪球',img:'cat_snow',cost:3800,ads:8,sk:'霜雪光环',d:'自带冰晶，周围敌人减速',cards:['frost'],aura:1,c:'#4fa3e8',fx:'#e8f8ff'},
- {id:'siamese',n:'暹罗',img:'cat_siamese',cost:6000,sk:'影袭连斩',d:'暴击伤害 +40%，自带幸运暴击',cards:['crit'],critM:0.4,c:'#8b5a3c',fx:'#ff9a9a'},
- {id:'persian',n:'波斯',img:'cat_persian',cost:9500,ads:15,sk:'星环守护',d:'自带环绕星 + 泡泡护盾',cards:['orbit','shield'],c:'#b46be0',fx:'#e9d6ff'},
- {id:'golden',n:'金渐层',img:'cat_golden',cost:15000,clear:5,sk:'皇家流星',d:'稀有掉落提升，自带超新星',cards:['nova'],luck:1,c:'#f0a91e',fx:'#ffe066'},
+ {id:'black',n:'小黑',img:'cat_idle',walk:'cat_walk',cost:0,sk:'星爆猫猫',d:'均衡全能，星爆冷却更短',cards:[],c:'#4f4022',fx:'#fff2a8'},
+ {id:'orange',n:'橘座',img:'cat_orange_idle',walk:'cat_orange_walk',cost:600,sk:'招财金铃',d:'拾取 +40%，金币 +25%',cards:['mag'],gold:0.25,c:'#f0a91e',fx:'#ffd34d'},
+ {id:'cow',n:'奶牛',img:'cat_cow_idle',walk:'cat_cow_walk',cost:1200,sk:'雷电爪击',d:'移速 +15%，自带连锁闪电',cards:['chain'],spd:0.15,c:'#5a5a5a',fx:'#bfe6ff'},
+ {id:'calico',n:'三花',img:'cat_calico_idle',walk:'cat_calico_walk',cost:2200,sk:'花瓣治愈',d:'回复 +0.6/s，自带毒果冻',cards:['poison'],regen:0.6,c:'#e8774f',fx:'#ffc2d6'},
+ {id:'snow',n:'雪球',img:'cat_snow_idle',walk:'cat_snow_walk',cost:3800,ads:8,sk:'霜雪光环',d:'自带冰晶，周围敌人减速',cards:['frost'],aura:1,c:'#4fa3e8',fx:'#e8f8ff'},
+ {id:'siamese',n:'暹罗',img:'cat_siamese_idle',walk:'cat_siamese_walk',cost:6000,sk:'影袭连斩',d:'暴击伤害 +40%，自带幸运暴击',cards:['crit'],critM:0.4,c:'#8b5a3c',fx:'#ff9a9a'},
+ {id:'persian',n:'波斯',img:'cat_persian_idle',walk:'cat_persian_walk',cost:9500,ads:15,sk:'星环守护',d:'自带环绕星 + 泡泡护盾',cards:['orbit','shield'],c:'#b46be0',fx:'#e9d6ff'},
+ {id:'golden',n:'金渐层',img:'cat_golden_idle',walk:'cat_golden_walk',cost:15000,clear:5,sk:'皇家流星',d:'稀有掉落提升，自带超新星',cards:['nova'],luck:1,c:'#f0a91e',fx:'#ffe066'},
 ];
 export const CAT_MAX=15;
 export const catStage=l=>l>=10?2:l>=5?1:0;
