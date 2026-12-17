@@ -21,14 +21,14 @@ const sa=el('<div style="position:fixed;top:env(safe-area-inset-top);bottom:env(
 const safeT=()=>Math.max(0,sa.getBoundingClientRect().top/SC), safeB=()=>Math.max(0,(innerHeight-sa.getBoundingClientRect().bottom)/SC);
 
 // ===== 资源 =====
-const IMGS='bg_home bg_sunset bg_night bg_mushroom bg_ruins bg_crystal tile_mushroom tile_ruins tile_crystal bg_sakura bg_snow bg_starlight tile_meadow tile_coral tile_autumn tile_snow tile_starlight'.split(' ').map(n=>[n,'jpg']).concat(('m_shroom m_bee m_gargoyle m_crab m_beetle m_ghost m_penguin m_astral b_shroom b_bee b_golem b_crab b_crystal b_pumpkin b_yeti b_astral cat_idle cat_walk cat_attack cat_happy cat_think cat_greet boss slime_green slime_pink slime_blue e_shooter e_charger e_splitter e_tank e_bomber e_summoner e_mini e_seed boat_small boat_medium boat_luxury npc_rabbit npc_fox npc_bear npc_rich_pig npc_haggler_raccoon npc_collector_owl c_pulse ui_14 n_fight n_elite n_event n_shop n_rest n_boss s_nova s_shield c_poison c_frost c_chain c_pierce c_crit c_leech c_orbit c_bomb up_attack up_speed up_health up_defense up_magnet up_multi').split(' ').concat(GOODS.map(g=>'g_'+g.id)).concat(CATS.flatMap(c=>[c.img,c.walk])).map(n=>[n,'png']));
+const IMGS='bg_home bg_sunset bg_night bg_mushroom bg_ruins bg_crystal tile_mushroom tile_ruins tile_crystal bg_sakura bg_snow bg_starlight bg_beach bg_mushshop bg_candy bg_steam bg_teahouse bg_coral tile_meadow tile_coral tile_autumn tile_snow tile_starlight'.split(' ').map(n=>[n,'jpg']).concat(('m_shroom m_bee m_gargoyle m_crab m_beetle m_ghost m_penguin m_astral b_shroom b_bee b_golem b_crab b_crystal b_pumpkin b_yeti b_astral cat_idle cat_walk cat_attack cat_happy cat_think cat_greet boss slime_green slime_pink slime_blue e_shooter e_charger e_splitter e_tank e_bomber e_summoner e_mini e_seed boat_small boat_medium boat_luxury npc_rabbit npc_fox npc_bear npc_rich_pig npc_haggler_raccoon npc_collector_owl c_pulse ui_14 n_fight n_elite n_event n_shop n_rest n_boss s_nova s_shield c_poison c_frost c_chain c_pierce c_crit c_leech c_orbit c_bomb up_attack up_speed up_health up_defense up_magnet up_multi').split(' ').concat(GOODS.map(g=>'g_'+g.id)).concat(CATS.flatMap(c=>[c.img,c.walk])).map(n=>[n,'png']));
 const IMG={};
 function loadAll(){let done=0;const tot=IMGS.length;return Promise.all(IMGS.map(([n,e])=>new Promise(res=>{const i=new Image();i.onload=i.onerror=()=>{done++;document.getElementById('lprog').style.width=(done/tot*100)+'%';res()};i.src=A+n+'.'+e;IMG[n]=i})))}
 const ic=n=>A+n+'.png';
 
 // ===== 存档（版本化）=====
 const KEY='bcs_save_v', VER=3;
-function defState(){return {v:VER,coins:30,xp:0,lvl:1,inv:{},shelves:[],up:{shelf:0,sign:0,ad:0,boat:0,train:0},codex:{},ads:0,adDay:{d:'',n:0},skin:'day',tut:0,daily:{d:'',k:0},seedDay:'',set:{snd:1,mus:1,vib:1},stats:{runs:0,wins:0,kills:0,sold:0,earned:0,best:0,daily:0},last:Date.now(),firstRunDone:0,cleared:[],bestT:[],tal:{might:0,vit:0,heal:0,haste:0,greed:0,luck:0},evo:{},seenE:{},ach:{},endBest:0,endTop:[],dch:{d:'',n:0,won:''},cat:'black',cats:{black:1},trial:'',catPos:[300,690]}}
+function defState(){return {v:VER,coins:30,xp:0,lvl:1,inv:{},shelves:[],up:{shelf:0,sign:0,ad:0,boat:0,train:0},codex:{},ads:0,adDay:{d:'',n:0},skin:'day',tut:0,daily:{d:'',k:0},seedDay:'',set:{snd:1,mus:1,vib:1},stats:{runs:0,wins:0,kills:0,sold:0,earned:0,best:0,daily:0},last:Date.now(),firstRunDone:0,cleared:[],bestT:[],tal:{might:0,vit:0,heal:0,haste:0,greed:0,luck:0},evo:{},seenE:{},ach:{},endBest:0,endTop:[],dch:{d:'',n:0,won:''},cat:'black',cats:{black:1},trial:'',catPos:[300,690],skinAds:{}}}
 const MIGRATE={1:s=>{s.v=2;return s},2:s=>{const c=s.cleared||[],b=s.bestT||[];s.cleared=[c[0]||0,c[1]||0,c[1]||0,c[2]||0,c[2]||0];s.bestT=[b[0],undefined,b[1],undefined,b[2]];for(const sh of (s.shelves||[]))if(sh&&!sh.g)sh.n=0;s.v=3;return s}};// v2：cleared[i] 改为已通关难度数（旧值 1 = 普通已通关，兼容）
 function load(){try{let s=JSON.parse(localStorage.getItem(KEY));if(!s||typeof s.v!=='number')return defState();while(s.v<VER&&MIGRATE[s.v])s=MIGRATE[s.v](s);const d=defState();for(const k in d)if(s[k]===undefined)s[k]=d[k];for(const k in d.up)if(s.up[k]===undefined)s.up[k]=0;for(const g of ['tal','stats'])for(const k in d[g])if(s[g][k]===undefined)s[g][k]=d[g][k];if(!s.cleared.length&&s.stats.wins>0)s.cleared=[1];return s}catch(e){return defState()}}
 let S=load();
@@ -81,7 +81,7 @@ const fmt=n=>n>=10000?(n/1000).toFixed(1)+'k':Math.floor(n)+'';
 // ===== 经营数值 =====
 const slotsN=()=>3+Math.ceil(S.up.shelf/2), capN=()=>5+S.up.shelf*2;
 const priceMul=()=>1+0.12*S.up.sign;
-const interval=()=>R(10,20)*Math.pow(0.92,S.up.ad)*(1-0.08*S.up.boat);
+const interval=()=>R(10,20)*Math.pow(0.92,S.up.ad)*(1-0.08*S.up.boat)*(skin().bonus&&skin().bonus.cust?(1-skin().bonus.cust):1);
 const upCost=(k,T=UPS,st='up')=>{const u=T[k],l=S[st][k];return u.cost?u.cost[l]:Math.round(u.base*Math.pow(u.g,l))};
 const xpNeed=l=>Math.round(20*Math.pow(l,1.45));
 function addXP(n){S.xp+=n;while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;const c=40*S.lvl;S.coins+=c;sfx('lvl');lvlQ.push([S.lvl,c]);}}
@@ -159,17 +159,15 @@ function frame(){const t=now();let dt=Math.min(0.05,t-lastT);lastT=t;if(!documen
 const HOMEP={dock:[470,1000],pier:[350,905],counter:[392,712],cat:[300,690]};
 let cust=[], spawnT=6, rushT=0, catMood={s:'idle',t:0}, homeUI=null;
 const homeY=()=>Math.round(((safeT()+120)+(H-safeB()-480))/2-716);
-const skDy=()=>skin().id==='sunset'?55:0;
+const skDy=()=>0;
 const HCAT={x:300,y:690,vx:0,vy:0,tx:null,ty:null,anim:mkCatAnim(-1),drag:false,pid:null,sx:0,sy:0,ox:0,oy:0,moved:false,dropSq:0,init:false,tapRing:null};
 function clampIsland(x,y){
- const dy=skDy(),cx0=360,cy0=765+dy,rx=235,ry=126;
+ const w=skin().walk||[360,765,235,126],cx0=w[0],cy0=w[1],rx=w[2],ry=w[3];
  let dx=x-cx0,dy0=y-cy0;
  const m=Math.abs(dx)/rx+Math.abs(dy0)/ry;
  if(m>1){dx/=m;dy0/=m}
  let nx=cx0+dx,ny=cy0+dy0;
- if(ny<655+dy)ny=655+dy;
- if(nx<215&&ny<745+dy){if(215-nx<745+dy-ny)nx=215;else ny=745+dy}
- return [clamp(nx,130,590),clamp(ny,655+dy,888+dy)];
+ return [clamp(nx,cx0-rx+15,cx0+rx-15),clamp(ny,cy0-ry+10,cy0+ry-5)];
 }
 function initHomeCat(){
  const p=Array.isArray(S.catPos)&&S.catPos.length===2?S.catPos:HOMEP.cat;
@@ -184,13 +182,13 @@ function homeFrame(dt){const sk=skin();const oy=homeY();drawBg(IMG[sk.bg],sk.fil
  // 刷顾客
  if(mode==='home'&&S.tut>=4){spawnT-=dt;const lim=rushT>0?4:3;if(rushT>0)rushT-=dt;if(spawnT<=0&&cust.length<lim){newCustomer();spawnT=rushT>0?R(2.5,4):interval()}}
  const ents=[];
- for(let i=cust.length-1;i>=0;i--){const c=cust[i];c.t+=dt;const D=[HOMEP.dock[0],HOMEP.dock[1]+oy],P=[HOMEP.pier[0],HOMEP.pier[1]+oy],C=[HOMEP.counter[0]+(cust.indexOf(c)%2)*50,HOMEP.counter[1]+oy];
+ for(let i=cust.length-1;i>=0;i--){const c=cust[i];c.t+=dt;const dk=sk.dock||HOMEP.dock,pr=sk.pier||HOMEP.pier,wk=sk.walk||[360,765,235,126];const D=[dk[0],dk[1]+oy],P=[pr[0],pr[1]+oy],C=[wk[0]+(cust.indexOf(c)%2)*46-20,wk[1]-45+oy];
   if(c.st==='fly'){const k=Math.min(1,c.t/2.4),e=1-Math.pow(1-k,3);c.bx=820+(D[0]-820)*e;c.by=oy+640+(D[1]-oy-640)*e;c.x=c.bx;c.y=c.by-40;if(k>=1){c.st='walk';c.t=0}}
   else if(c.st==='walk'){const k=Math.min(1,c.t/2.2);c.x=P[0]+(C[0]-P[0])*k;c.y=P[1]+(C[1]-P[1])*k;if(k>=1){c.st='arrive';c.t=0;arrive(c)}}
   else if(c.st==='arrive'){if(c.wait)c.t=0;if(c.t>1.4&&!c.wait){c.st='back';c.t=0}}
   else if(c.st==='back'){const k=Math.min(1,c.t/2);c.x=C[0]+(P[0]-C[0])*k;c.y=C[1]+(P[1]-C[1])*k;if(k>=1){c.st='leave';c.t=0}}
   else if(c.st==='leave'){const k=Math.min(1,c.t/2.4),e=k*k;c.bx=D[0]-(D[0]+260)*e;c.by=D[1]-300*e;if(k>=1){cust.splice(i,1);continue}}
-  const bakedBoat=sk.id==='sakura'||sk.id==='snow';
+  const bakedBoat=false;
   const bob=Math.sin(now()*2+c.ph)*6;
   if(!bakedBoat)ents.push({y:c.by+1,d:()=>{shadow(c.bx,c.by+70,60);spr(IMG[c.boat],c.bx,c.by+bob+50,c.boat==='boat_luxury'?250:c.boat==='boat_medium'?210:170)}});
   if(c.st!=='fly'&&c.st!=='leave'){const step=(c.st==='walk'||c.st==='back')?Math.abs(Math.sin(c.t*9))*6:0;ents.push({y:c.y,d:()=>{shadow(c.x,c.y,26);spr(IMG[NPCS[c.kind].img],c.x,c.y-step,110,c.st==='back')}})}
@@ -311,10 +309,29 @@ const achReady=()=>ACH.some(a=>!S.ach[a[0]]&&a[3]()>=a[4]);
 function openAch(){const box=el('<div class="list"></div>');const m=modal('成就',box);const draw=()=>{box.innerHTML='';box.appendChild(el('<p class="center note">已完成 '+ACH.filter(a=>S.ach[a[0]]).length+' / '+ACH.length+'</p>'));
  for(const a of ACH){const v=Math.min(a[3](),a[4]),done=S.ach[a[0]],ok=!done&&v>=a[4];const li=el('<div class="li"><div class="t"><b>'+a[1]+'</b> <span class="note">'+a[2]+'</span><div class="xpbar" style="width:100%;margin-top:6px"><b style="width:'+(v/a[4]*100)+'%"></b></div><span class="note">'+fmt(v)+' / '+fmt(a[4])+'</span></div></div>');
   const b=el('<button class="btn sm'+(ok?'':' cream')+'"'+(ok?'':' disabled')+'>'+(done?'已领取':'<img src="'+ic('g_coin_pouch')+'" style="height:36px">'+fmt(a[5]))+'</button>');b.onclick=()=>{if(!ok)return;S.ach[a[0]]=1;S.coins+=a[5];sfx('buy');track('ach',{id:a[0]});save();draw();refreshHome()};li.appendChild(b);box.appendChild(li)}};draw()}
-function checkSkins(){for(const s of SKINS){if(s.ads&&!(S['sk_'+s.id])&&(S.ads>=s.ads||(s.lv&&S.lvl>=s.lv))){S['sk_'+s.id]=1;toast('解锁新皮肤：'+s.n+'！');save()}}}
-function openSkins(){const box=el('<div class="list"></div>');const m=modal('场景皮肤',box);const draw=()=>{box.innerHTML='';box.appendChild(el('<p class="center note">累计看广告 '+S.ads+' 次 · 看广告领奖励的同时解锁皮肤</p>'));
- SKINS.forEach(s=>{const own=s.id==='day'||S['sk_'+s.id];const li=el('<div class="li"><img src="'+A+s.bg+'.jpg" style="width:90px;height:160px;object-fit:cover;border-radius:14px"><div class="t"><b>'+s.n+'</b><br>'+(own?'已拥有':s.need+'<br>进度 '+Math.min(S.ads,s.ads)+'/'+s.ads)+'</div></div>');
-  const b=el('<button class="btn sm'+(own?'':' cream')+'"'+(own||S.coins>=s.c?'':' disabled')+'>'+(S.skin===s.id?'使用中':own?'使用':fmt(s.c)+' 金币')+'</button>');b.onclick=()=>{if(!own){if(S.coins<s.c)return;S.coins-=s.c;S['sk_'+s.id]=1;sfx('lvl');toast('解锁 '+s.n)}S.skin=s.id;sfx('card');save();document.body.style.background=s.fill[0];draw()};li.appendChild(b);box.appendChild(li)})};draw()}
+function skinAdProg(s){const m=(S.skinAds&&S.skinAds[s.id])||0;return Math.max(m,S.ads||0)}
+function skinChOk(s){return s.clear==null||(S.cleared[s.clear]||0)>=1}
+function checkSkins(){for(const s of SKINS){if(s.ads&&!(S['sk_'+s.id])&&skinChOk(s)&&skinAdProg(s)>=s.ads){S['sk_'+s.id]=1;toast('解锁新皮肤：'+s.n+'！');save()}}}
+function openSkins(){const box=el('<div class="list"></div>');const m=modal('场景皮肤（12 套）',box);const draw=()=>{box.innerHTML='';box.appendChild(el('<p class="center note">金币 '+fmt(S.coins)+' · 累计广告 '+S.ads+' 次 · 进度永久保留</p>'));
+ SKINS.forEach(s=>{const own=s.id==='day'||!!S['sk_'+s.id],chOk=skinChOk(s),prog=s.ads?Math.min(skinAdProg(s),s.ads):0;
+  const rb='<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:18px;font-weight:900;color:#fff;background:'+RARC[s.r||0]+';margin-right:6px">'+RAR[s.r||0]+'</span>';
+  const bn=s.bonus&&s.bonus.cust?'<span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:17px;font-weight:900;color:#fff;background:#f0a91e">+5% 客流</span>':'';
+  const info=own?(s.bonus?'已拥有 · 装备后顾客到店频率 +5%':'已拥有 · 全主题店铺与货架'):(!chOk?'需先通关第 '+(s.clear+1)+' 章解锁':'看广告 '+prog+'/'+s.ads+' 次 或 '+fmt(s.c)+' 金币');
+  const li=el('<div class="li" style="gap:12px"><img src="'+A+s.bg+'.jpg" style="width:84px;height:146px;object-fit:cover;border-radius:14px;flex:none"><div class="t" style="min-width:0"><div>'+rb+bn+'</div><b style="font-size:25px">'+s.n+'</b><br><span class="note" style="font-size:20px">'+info+'</span></div></div>');
+  const col=el('<div style="display:flex;flex-direction:column;gap:8px;flex:none"></div>');
+  if(own){
+   const b=el('<button class="btn sm'+(S.skin===s.id?' cream':'')+'" style="min-width:116px"'+(S.skin===s.id?' disabled':'')+'>'+(S.skin===s.id?'使用中':'使用')+'</button>');
+   b.onclick=()=>{S.skin=s.id;sfx('card');save();document.body.style.background=s.fill[0];initHomeCat();refreshHome();draw()};col.appendChild(b);
+  }else{
+   const bc=el('<button class="btn sm cream" style="min-width:128px;font-size:21px;padding:0 14px"'+(chOk&&S.coins>=s.c?'':' disabled')+'>'+(chOk?fmt(s.c)+' 金币':'未解锁')+'</button>');
+   bc.onclick=()=>{if(!chOk||S.coins<s.c)return;S.coins-=s.c;S['sk_'+s.id]=1;S.skin=s.id;sfx('lvl');toast('解锁 '+s.n);save();document.body.style.background=s.fill[0];initHomeCat();refreshHome();draw()};col.appendChild(bc);
+   if(chOk&&s.ads){
+    const ba=el('<button class="btn sm ad" style="min-width:128px;font-size:20px;padding:0 14px">广告 '+prog+'/'+s.ads+'</button>');
+    ba.onclick=async()=>{sfx('click');const ok=await Ads.show('skin_'+s.id);if(!ok)return;S.skinAds=S.skinAds||{};S.skinAds[s.id]=Math.max(S.skinAds[s.id]||0,S.ads);if(skinAdProg(s)>=s.ads){S['sk_'+s.id]=1;S.skin=s.id;toast('解锁 '+s.n+'！');document.body.style.background=s.fill[0];initHomeCat();refreshHome()}save();draw()};
+    col.appendChild(ba);
+   }
+  }
+  li.appendChild(col);box.appendChild(li)})};draw()}
 function openDaily(){const k=S.daily.d===today()?S.daily.k:((S.daily.d===yday()?S.daily.k:0));const can=S.daily.d!==today();const box=el('<div><div class="grid" style="grid-template-columns:repeat(4,1fr)"></div><div class="row" style="margin-top:20px"></div></div>');
  DAILY.forEach((r,i)=>{const got=i<(can?k:k);const cur=can&&i===k%7;box.firstChild.appendChild(el('<div class="cell" style="'+(cur?'border-color:#f0a91e;background:#fff0c8':'')+(i<k%7||(!can&&i<k%7)?';opacity:.45':'')+'">第'+(i+1)+'天<img src="'+ic(r.c?'g_coin_pouch':r.rare?'g_gem_blue':'g_potion_red')+'"><div>'+(r.c?r.c+'金币':'')+(r.g?' 商品x'+r.g:'')+'</div></div>'))});
  const b=el('<button class="btn"'+(can?'':' disabled')+'>'+(can?'领取':'明天再来')+'</button>');b.onclick=()=>{if(!can)return;const r=DAILY[k%7];if(r.c)S.coins+=r.c;for(let i=0;i<(r.g||0);i++){const pool=GOODS.filter(g=>g.r<=(r.rare&&i===0?2:1)&&g.r>=(r.rare&&i===0?2:0)&&(g.b===0||S.lvl>=BIOMES[g.b].lv));addGood(pick(pool).id,1)}S.daily={d:today(),k:k+1};sfx('lvl');track('daily',{k});save();m.remove();toast('签到成功！');refreshHome()};
@@ -759,7 +776,7 @@ function endHomeCat(ev){
 addEventListener('pointerup',endHomeCat);addEventListener('pointercancel',endHomeCat);
 const AMB=[];
 function ambient(dt,sk){
- const fx=sk.fx,n={fly:5,leaf:7,star:8,petal:8,snow:8,mote:8}[fx]||0;
+ const fx=sk.fx,n={fly:5,leaf:7,star:8,petal:8,snow:8,mote:8,bubble:8,steam:6,sparkle:8,spore:7}[fx]||0;
  while(AMB.length<n)AMB.push({x:R(40,W-40),y:R(80,H-240),v:R(.55,1),ph:R(0,6.28),r:R(0,6.28)});
  if(AMB.length>n)AMB.length=n;
  const t=now();
@@ -791,6 +808,25 @@ function ambient(dt,sk){
    const a=0.35+0.45*Math.sin(t*2+p.ph);
    cx.globalAlpha=a*0.3;cx.fillStyle='#ffd27a';cx.beginPath();cx.arc(p.x,p.y,6.5,0,7);cx.fill();
    cx.globalAlpha=a;cx.fillStyle='#fff3c4';cx.beginPath();cx.arc(p.x,p.y,2.2,0,7);cx.fill();
+  }else if(fx==='bubble'){
+   p.y-=dt*26*p.v;p.x+=Math.sin(t*1.4+p.ph)*dt*12;
+   if(p.y<80){p.y=H-220;p.x=R(50,W-50)}
+   const r=3+p.v*4;cx.globalAlpha=0.55;cx.strokeStyle='#e8fbff';cx.lineWidth=1.6;cx.beginPath();cx.arc(p.x,p.y,r,0,7);cx.stroke();
+   cx.fillStyle='#fff';cx.beginPath();cx.arc(p.x-r*0.35,p.y-r*0.35,r*0.28,0,7);cx.fill();
+  }else if(fx==='steam'){
+   p.y-=dt*20*p.v;p.x+=dt*10;
+   if(p.y<80||p.x>W-40){p.y=R(420,620);p.x=R(240,520)}
+   cx.globalAlpha=0.22*(1-Math.abs((p.y-300)/350));cx.fillStyle='#fff';cx.beginPath();cx.arc(p.x,p.y,5+p.v*5,0,7);cx.fill();
+  }else if(fx==='sparkle'){
+   p.y-=dt*12*p.v;if(p.y<80){p.y=H-240;p.x=R(40,W-40)}
+   const a=0.3+0.6*Math.pow(0.5+0.5*Math.sin(t*3+p.ph),2),s=3.5+p.v*3;
+   cx.globalAlpha=a;cx.fillStyle=p.v>0.75?'#ffd6ec':'#fff5b8';
+   cx.beginPath();cx.moveTo(p.x,p.y-s);cx.lineTo(p.x+s*0.3,p.y-s*0.3);cx.lineTo(p.x+s,p.y);cx.lineTo(p.x+s*0.3,p.y+s*0.3);cx.lineTo(p.x,p.y+s);cx.lineTo(p.x-s*0.3,p.y+s*0.3);cx.lineTo(p.x-s,p.y);cx.lineTo(p.x-s*0.3,p.y-s*0.3);cx.closePath();cx.fill();
+  }else if(fx==='spore'){
+   p.y-=dt*12*p.v;p.x+=Math.sin(t*1.1+p.ph)*dt*14;
+   if(p.y<100){p.y=H-240;p.x=R(50,W-50)}
+   const a=0.35+0.45*Math.sin(t*2.4+p.ph);
+   cx.globalAlpha=a;cx.fillStyle=p.v>0.75?'#d4ff9e':'#fff3b0';cx.beginPath();cx.arc(p.x,p.y,2.5,0,7);cx.fill();
   }else if(fx==='fly'){
    p.x+=dt*14*p.v;p.y+=Math.sin(t*0.9+p.ph)*dt*8;
    if(p.x>W-30){p.x=30;p.y=R(120,H-360)}
@@ -802,44 +838,39 @@ function ambient(dt,sk){
 }
 // 左侧木制三层展示架：覆盖背景固有货架，实时展示已上架商品
 const hops=[];
-function drawDisplayShelf(oy){
- const dy=skDy(),xL=72,xR=198,yTop=524+dy+oy,tierH=62,slant=-56;
- cx.save();cx.lineJoin='round';cx.lineCap='round';cx.strokeStyle='#4f4022';cx.lineWidth=3;
- cx.fillStyle='#9e6638';
- cx.beginPath();cx.moveTo(xL,yTop+12);cx.lineTo(xR,yTop+12+slant);cx.lineTo(xR,yTop+tierH*3+16+slant);cx.lineTo(xL,yTop+tierH*3+16);cx.closePath();cx.fill();cx.stroke();
- cx.fillStyle='#b87a46';
- cx.beginPath();cx.moveTo(xL-14,yTop+5);cx.lineTo(xL,yTop+12);cx.lineTo(xL,yTop+tierH*3+16);cx.lineTo(xL-14,yTop+tierH*3+9);cx.closePath();cx.fill();cx.stroke();
- cx.fillStyle='#e8b377';
- cx.beginPath();cx.moveTo(xL-14,yTop+5);cx.lineTo(xR-14,yTop+5+slant);cx.lineTo(xR+4,yTop+14+slant);cx.lineTo(xL+4,yTop+14);cx.closePath();cx.fill();cx.stroke();
- const st=S.shelves;
- for(let r=0;r<3;r++){
-  const py=yTop+(r+1)*tierH+8;
-  cx.fillStyle='#dfaa6e';
-  cx.beginPath();cx.moveTo(xL-10,py-6);cx.lineTo(xR-6,py-6+slant);cx.lineTo(xR+4,py+1+slant);cx.lineTo(xL+2,py+1);cx.closePath();cx.fill();cx.stroke();
-  cx.fillStyle='#b97d46';
-  cx.beginPath();cx.moveTo(xL+2,py+1);cx.lineTo(xR+4,py+1+slant);cx.lineTo(xR+4,py+9+slant);cx.lineTo(xL+2,py+9);cx.closePath();cx.fill();cx.stroke();
-  for(let col=0;col<2;col++){
-   const idx=r*2+col;
-   const t=col===0?0.30:0.74;
-   const sx=xL+(xR-xL)*t;
-   const sy=py-2+slant*t;
-   const slot=st[idx];
-   if(slot&&slot.n>0){
-    const g=GOOD[slot.g],im=gimg(slot.g);
-    cx.fillStyle='rgba(79,64,34,.22)';cx.beginPath();cx.ellipse(sx,sy-2,16,6,0,0,7);cx.fill();
-    if(g&&g.r>=2){cx.globalAlpha=0.28+0.2*Math.sin(now()*4+idx);cx.fillStyle=RARC[g.r];cx.beginPath();cx.ellipse(sx,sy-22,22,22,0,0,7);cx.fill();cx.globalAlpha=1}
-    spr(im,sx,sy-1,44);
-    if(slot.n>1){
-     const bx=sx+16,by=sy-3;
-     cx.fillStyle='#fffaf0';cx.strokeStyle='#7a5330';cx.lineWidth=2;
-     cx.beginPath();if(cx.roundRect)cx.roundRect(bx-13,by-11,26,17,7);else cx.rect(bx-13,by-11,26,17);cx.fill();cx.stroke();
-     cx.font='900 13px -apple-system,sans-serif';cx.textAlign='center';cx.fillStyle='#5a3b1e';cx.fillText('x'+slot.n,bx,by+2);
-    }
-   }
-  }
+function drawShelfItem(sx,sy,slot,idx){
+ if(!slot||slot.n<=0)return;
+ const g=GOOD[slot.g],im=gimg(slot.g);
+ cx.fillStyle='rgba(79,64,34,.24)';cx.beginPath();cx.ellipse(sx,sy-2,16,6,0,0,7);cx.fill();
+ if(g&&g.r>=2){cx.globalAlpha=0.28+0.2*Math.sin(now()*4+idx);cx.fillStyle=RARC[g.r];cx.beginPath();cx.ellipse(sx,sy-22,22,22,0,0,7);cx.fill();cx.globalAlpha=1}
+ spr(im,sx,sy-1,44);
+ if(slot.n>1){
+  const bx=sx+16,by=sy-3;
+  cx.fillStyle='#fffaf0';cx.strokeStyle='#7a5330';cx.lineWidth=2;
+  cx.beginPath();if(cx.roundRect)cx.roundRect(bx-13,by-11,26,17,7);else cx.rect(bx-13,by-11,26,17);cx.fill();cx.stroke();
+  cx.font='900 13px -apple-system,sans-serif';cx.textAlign='center';cx.fillStyle='#5a3b1e';cx.fillText('x'+slot.n,bx,by+2);
  }
- cx.fillStyle='#c98c53';
- cx.beginPath();cx.moveTo(xL-14,yTop+5);cx.lineTo(xL-4,yTop+10);cx.lineTo(xL-4,yTop+tierH*3+14);cx.lineTo(xL-14,yTop+tierH*3+9);cx.closePath();cx.fill();cx.stroke();
+}
+function drawDisplayShelf(oy){
+ const sh=skin().shelf||{box:[72,198,524,62,-56],pal:['#9e6638','#b87a46','#e8b377','#dfaa6e','#b97d46']};
+ const st=S.shelves;
+ cx.save();
+ if(sh.slots){
+  sh.slots.forEach(([sx,sy],idx)=>drawShelfItem(sx,sy+oy,st[idx],idx));
+ }else{
+  const [xL,xR,y0,tierH,slant]=sh.box,pal=sh.pal,yTop=y0+oy;
+  cx.lineJoin='round';cx.lineCap='round';cx.strokeStyle='#4f4022';cx.lineWidth=3;
+  cx.fillStyle=pal[0];cx.beginPath();cx.moveTo(xL,yTop+12);cx.lineTo(xR,yTop+12+slant);cx.lineTo(xR,yTop+tierH*3+16+slant);cx.lineTo(xL,yTop+tierH*3+16);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle=pal[1];cx.beginPath();cx.moveTo(xL-14,yTop+5);cx.lineTo(xL,yTop+12);cx.lineTo(xL,yTop+tierH*3+16);cx.lineTo(xL-14,yTop+tierH*3+9);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle=pal[2];cx.beginPath();cx.moveTo(xL-14,yTop+5);cx.lineTo(xR-14,yTop+5+slant);cx.lineTo(xR+4,yTop+14+slant);cx.lineTo(xL+4,yTop+14);cx.closePath();cx.fill();cx.stroke();
+  for(let r=0;r<3;r++){
+   const py=yTop+(r+1)*tierH+8;
+   cx.fillStyle=pal[3];cx.beginPath();cx.moveTo(xL-10,py-6);cx.lineTo(xR-6,py-6+slant);cx.lineTo(xR+4,py+1+slant);cx.lineTo(xL+2,py+1);cx.closePath();cx.fill();cx.stroke();
+   cx.fillStyle=pal[4];cx.beginPath();cx.moveTo(xL+2,py+1);cx.lineTo(xR+4,py+1+slant);cx.lineTo(xR+4,py+9+slant);cx.lineTo(xL+2,py+9);cx.closePath();cx.fill();cx.stroke();
+   for(let col=0;col<2;col++){const idx=r*2+col,t=col===0?0.30:0.74;drawShelfItem(xL+(xR-xL)*t,py-2+slant*t,st[idx],idx)}
+  }
+  cx.fillStyle=pal[1];cx.beginPath();cx.moveTo(xL-14,yTop+5);cx.lineTo(xL-4,yTop+10);cx.lineTo(xL-4,yTop+tierH*3+14);cx.lineTo(xL-14,yTop+tierH*3+9);cx.closePath();cx.fill();cx.stroke();
+ }
  cx.restore();
  for(let i=hops.length-1;i>=0;i--){const h=hops[i];h.t+=1/60;const k=h.t/0.8;if(k>=1){hops.splice(i,1);continue}spr(gimg(h.g),h.x+(h.tx-h.x)*k,h.y+(h.ty-h.y)*k-Math.sin(k*3.14)*80,44,false,1-k*0.6)}
 }
@@ -856,7 +887,7 @@ function openSlot(i){const s=S.shelves[i];const box=el('<div class="list"></div>
  bt('换货',()=>pickList('选一件替换「'+g.n+'」（原商品回到仓库）'));box.appendChild(row)}
 function openCats(){const box=el('<div class="list"></div>');const m=modal('猫咪屋',box);const draw=()=>{box.innerHTML='';box.appendChild(el('<p class="center note">金币 '+fmt(S.coins)+' · 选一只猫出发冒险，花金币培养它长大</p>'));
  CATS.forEach(c=>{const lv=catLv(c.id),own=lv>0,st=STAGES[catStage(lv||1)];
-  const li=el('<div class="li"><img src="'+ic(c.img)+'" style="width:96px;height:96px;object-fit:contain"><div class="t"><b style="color:'+c.c+'">'+c.n+'</b> '+(own?'Lv.'+lv+' · '+st.n:'')+'<br><span class="note">'+c.sk+'：'+c.d+'</span></div></div>');
+  const li=el('<div class="li" style="gap:12px"><img src="'+ic(c.img)+'" style="width:82px;height:82px;object-fit:contain;flex:none"><div class="t" style="min-width:0"><b style="color:'+c.c+'">'+c.n+'</b> '+(own?'Lv.'+lv+' · '+st.n:'')+'<br><span class="note" style="font-size:21px">'+c.sk+'：'+c.d+'</span></div></div>');
   const col=el('<div style="display:flex;flex-direction:column;gap:6px"></div>');const bt=(t,f,cls,dis)=>{const b=el('<button class="btn sm'+(cls?' '+cls:'')+'"'+(dis?' disabled':'')+' style="min-width:120px;font-size:22px">'+t+'</button>');b.onclick=()=>{if(dis)return;sfx('click');f()};col.appendChild(b)};
   if(own){bt(S.cat===c.id?'出战中':'出战',()=>{S.cat=c.id;save();draw()},S.cat===c.id?'cream':'',S.cat===c.id);
    if(lv<CAT_MAX){const k=catCost(lv);bt('培养 '+fmt(k),()=>{if(S.coins<k){toast('金币不够');sfx('bad');return}S.coins-=k;S.cats[c.id]=lv+1;const ns=catStage(lv+1);if(ns>catStage(lv))banner(c.n+' 长大了！','成为 '+STAGES[ns].n);sfx('lvl');save();draw();refreshHome()},'',S.coins<k)}else bt('已满级',()=>{},'cream',1)}
