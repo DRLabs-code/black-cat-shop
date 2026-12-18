@@ -151,3 +151,6 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .shop .slot .pr{color:var(--sh-price,#c07a10)}
 .shop .note{color:var(--sh-note,inherit)}
 .shop .slot .note{color:var(--sh-count,#7a5a32)}
+/* v46: HUD 容器与引导气泡不拦截空岛拖拽/点击，只有真正的按钮和面板可点 */
+#ui .hud,#ui .side,#ui .sidel,#ui .row,#ui .tut,#ui .tut *,#ui .hand,#ui .say,#ui .toast,#ui .banner,#ui .catpos{pointer-events:none!important}
+#ui .hud button,#ui .side button,#ui .sidel button,#ui .row button{pointer-events:auto!important}
